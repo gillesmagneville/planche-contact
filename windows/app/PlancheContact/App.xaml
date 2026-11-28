@@ -4,12 +4,15 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- This file only brings in the standard look of the WinUI controls
-         (Windows 11 style, light and dark themes). The windows themselves are
-         built in code: see MainWindow.cs. -->
+         (Windows 11 style, light and dark themes), in their compact density:
+         controls about as tall as those of the GTK window, so that the form
+         of the Linux window fits on a laptop screen without scrolling. The
+         windows themselves are built in code: see MainWindow.cs. -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="ms-appx:///Microsoft.UI.Xaml/DensityStyles/Compact.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

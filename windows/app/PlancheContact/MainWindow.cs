@@ -273,7 +273,7 @@ public sealed partial class MainWindow : Window
     // Widths of the fields, as the width_chars of the Linux window (about
     // 8 px per character).
     private const double TitleWidth = 360, AuthorWidth = 290, FolderWidth = 545, WatermarkWidth = 150, SliderWidth = 220;
-    private const double LogMinHeight = 120;
+    private const double LogMinHeight = 80;
 
     private readonly ScrollViewer _formScroll = new()
     {
