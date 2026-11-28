@@ -22,9 +22,11 @@ GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
   version and the earlier version for Windows do, then the display language.
   A French Windows displayed in English used to open the window in English.
 - **"Open in Planche-Contact" is on the first level of the Windows 11
-  menu**, as in the earlier version for Windows: an unsigned sparse
-  package, registered for the current user only, without administrator
-  rights and without adding any certificate; File Explorer restarts once at installation. The
+  menu**, as in the earlier version for Windows: a sparse package
+  signed by a certificate made for each version, registered for the current
+  user; the installer asks once for administrator rights to trust that
+  certificate (refused, the entry stays under "Show more options"), and File
+  Explorer restarts once at installation. The
   entry is handled by a DLL in a COM surrogate (`dllhost.exe`), never inside
   `explorer.exe`. On Windows 10, or where the package cannot be registered,
   the classic entry stays ("Show more options" on Windows 11).

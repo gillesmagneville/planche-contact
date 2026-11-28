@@ -43,11 +43,14 @@ Get-Content .\planche-contact-X.Y.Z-setup.exe.sha256
 ### Ce que fait l'installeur
 
 - Il installe **pour l'utilisateur courant seulement**, dans
-  `%LOCALAPPDATA%\Programs\Planche-Contact` : aucun droit d'administrateur.
+  `%LOCALAPPDATA%\Programs\Planche-Contact`.
 - Il ajoute **Planche-Contact** au menu Démarrer et à **Paramètres >
   Applications > Applications installées** (d'où on le désinstalle).
 - Il ajoute **« Ouvrir dans Planche-Contact »** au menu du clic droit de
-  l'Explorateur de fichiers.
+  l'Explorateur de fichiers. Sous Windows 11, il demande une fois
+  l'autorisation d'administrateur, pour que l'entrée soit au premier niveau
+  du menu (refusée : dans **Afficher plus d'options**) ; rien d'autre n'a
+  besoin de ces droits.
 - Une installation par-dessus une précédente la remplace ; le désinstalleur
   retire les fichiers, l'entrée du menu et le raccourci. Les réglages de la
   fenêtre (`%USERPROFILE%\.config\planche-contact\settings.json` : derniers
@@ -105,7 +108,7 @@ tête de `engine/src/main.rs`.
 | `engine/` | Le moteur : planches contact (JPEG), PDF à texte sélectionnable, galerie HTML, index CSV, fichiers RAW | Rust |
 | `app/` | La fenêtre (WinUI 3) et sa bibliothèque testée | C# |
 | `shell-verb/` | « Ouvrir dans Planche-Contact » dans le menu de l'Explorateur (gestionnaire COM hors processus) | Rust |
-| `installer/` | Installateur par utilisateur, sans droits d'administrateur | NSIS |
+| `installer/` | Installateur par utilisateur | NSIS |
 | `locales/` | Les textes en quatre langues : les fichiers de la version Linux, inchangés, plus `windows/` pour les quelques textes propres à cette fenêtre | Dictionnaires Python |
 | `docs/` | Le manuel, en quatre langues | HTML |
 

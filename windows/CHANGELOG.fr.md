@@ -24,9 +24,11 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   français affiché en anglais ouvrait la fenêtre en anglais.
 - **« Ouvrir dans Planche-Contact » est au premier niveau du menu de
   Windows 11**, comme dans la version précédente pour Windows : un paquet
-  partiel non signé, enregistré pour l'utilisateur courant seulement, sans
-  droits d'administrateur ni ajout de certificat ; l'Explorateur redémarre
-  une fois à l'installation. L'entrée est gérée par une DLL dans un
+  partiel signé par un certificat créé pour chaque version, enregistré pour
+  l'utilisateur courant ; l'installeur demande une fois les droits
+  d'administrateur pour faire confiance à ce certificat (en cas de refus,
+  l'entrée reste dans « Afficher plus d'options »), et l'Explorateur
+  redémarre une fois à l'installation. L'entrée est gérée par une DLL dans un
   substitut COM (`dllhost.exe`), jamais dans `explorer.exe`. Sous Windows 10,
   ou si le paquet ne peut pas être enregistré, l'entrée classique reste
   (« Afficher plus d'options » sous Windows 11).

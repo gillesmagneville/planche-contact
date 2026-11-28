@@ -2,10 +2,18 @@
 #
 # build-menu-package.ps1 - builds the sparse package of the Windows 11 menu
 # entry (shell-menu/packaging/) into a folder about to be installed, as
-# DIST\planche-contact-menu.msix: its manifest and logos only, unsigned.
+# DIST\planche-contact-menu.msix: its manifest and logos only, signed.
 #
-# installer\menu-package.ps1 (copied to DIST too) registers it at
-# installation. Needs makeappx.exe of the Windows SDK.
+# Windows refuses an unsigned package that declares a menu handler
+# (0x80073D2B, "an unsigned package cannot contain executable
+# activations"), so the package is signed with a self-signed certificate
+# made for this build. Its private key is thrown away once the package is
+# signed: trusting the certificate (DIST\planche-contact-menu.cer) lets in
+# this package and nothing else.
+#
+# installer\menu-package.ps1 (copied to DIST too) trusts the certificate
+# and registers the package at installation. Needs makeappx.exe and
+# signtool.exe of the Windows SDK.
 #
 # Usage:
 #   powershell -File tools\build-menu-package.ps1 -Dist dist\planche-contact
@@ -17,10 +25,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
-# The OID marks an unsigned package, which Windows 11 installs with
-# Add-AppxPackage -AllowUnsigned (installer\menu-package.ps1): no
-# certificate to trust, hence no administrator rights.
-$publisher = 'CN=Planche-Contact, OID.2.25.311729368913984317654407730594956997722=1'
+# The subject of the certificate, which must be the publisher of the
+# manifest. Fixed, so that the package keeps its identity from one build to
+# the next although each build has its own certificate.
+$publisher = 'CN=Planche-Contact'
+# installer\menu-package.ps1 recognises the certificates of earlier builds
+# by this name, to take them out of the trusted store.
+$friendlyName = 'Planche-Contact menu package'
 
 function Find-SdkTool([string] $name) {
     $found = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\$name" -ErrorAction SilentlyContinue |
@@ -29,6 +40,7 @@ function Find-SdkTool([string] $name) {
     return $found.FullName
 }
 $makeappx = Find-SdkTool 'makeappx.exe'
+$signtool = Find-SdkTool 'signtool.exe'
 
 if (-not (Test-Path (Join-Path $Dist 'planche_contact_menu.dll'))) {
     throw "$Dist does not hold planche_contact_menu.dll"
@@ -48,5 +60,26 @@ $package = Join-Path $Dist 'planche-contact-menu.msix'
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)" }
 
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+
+# The signature. The certificate is made in the current user's store only
+# long enough to export it, then removed with its private key.
+Import-Module Microsoft.PowerShell.Security, PKI
+$cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -FriendlyName $friendlyName `
+    -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 `
+    -NotAfter (Get-Date).AddYears(30) -CertStoreLocation 'Cert:\CurrentUser\My' `
+    -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+$pfx = Join-Path ([IO.Path]::GetTempPath()) "planche-contact-menu-$PID.pfx"
+$password = [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+try {
+    $secure = ConvertTo-SecureString $password -AsPlainText -Force
+    Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $secure | Out-Null
+    Export-Certificate -Cert $cert -FilePath (Join-Path $Dist 'planche-contact-menu.cer') | Out-Null
+    & $signtool sign /fd SHA256 /f $pfx /p $password $package
+    if ($LASTEXITCODE -ne 0) { throw "signtool failed ($LASTEXITCODE)" }
+} finally {
+    Remove-Item -Force $pfx -ErrorAction SilentlyContinue
+    Remove-Item -Force "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue
+}
+
 Copy-Item (Join-Path $root 'installer\menu-package.ps1') $Dist
-Write-Host "Built $package (version $version.0, unsigned)"
+Write-Host "Built $package (version $version.0, signed by $($cert.Thumbprint))"

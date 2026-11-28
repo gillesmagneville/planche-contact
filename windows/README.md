@@ -42,11 +42,13 @@ Get-Content .\planche-contact-X.Y.Z-setup.exe.sha256
 ### What the installer does
 
 - It installs for **the current user only**, in
-  `%LOCALAPPDATA%\Programs\Planche-Contact`: no administrator rights.
+  `%LOCALAPPDATA%\Programs\Planche-Contact`.
 - It adds **Planche-Contact** to the Start menu and to **Settings > Apps >
   Installed apps** (where it is uninstalled).
 - It adds **"Open in Planche-Contact"** to the right-click menu of File
-  Explorer.
+  Explorer. On Windows 11 it asks once for administrator permission, so that
+  the entry is on the first level of the menu (declined: under **Show more
+  options**); nothing else needs those rights.
 - An installation over an earlier one replaces it; the uninstaller removes
   the files, the menu entry and the shortcut. The settings of the window
   (`%USERPROFILE%\.config\planche-contact\settings.json`: last folders and
@@ -100,7 +102,7 @@ the top of `engine/src/main.rs`.
 | `engine/` | The engine: contact sheets (JPEG), PDF with selectable text, HTML gallery, CSV index, RAW files | Rust |
 | `app/` | The window (WinUI 3) and its tested core library | C# |
 | `shell-verb/` | "Open in Planche-Contact" in the File Explorer menu (out-of-process COM handler) | Rust |
-| `installer/` | Per-user installer, no administrator rights | NSIS |
+| `installer/` | Per-user installer | NSIS |
 | `locales/` | The texts in four languages: the Linux version's files, unchanged, plus `windows/` for the few texts only this window uses | Python dictionaries |
 | `docs/` | The manual, in four languages | HTML |
 

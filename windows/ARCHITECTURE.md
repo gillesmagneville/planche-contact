@@ -147,13 +147,17 @@ package. `shell-menu/` is that entry:
   declares it, in a COM surrogate: `dllhost.exe` loads the DLL, never
   `explorer.exe`. It holds only its manifest and logos; the files stay in
   the installation folder (`-ExternalLocation`).
-* `tools/build-menu-package.ps1` builds the package in the workflow,
-  unsigned: its publisher carries Microsoft's "unsigned" identifier, which
-  Windows 11 installs with `Add-AppxPackage -AllowUnsigned`. (A self-signed
-  package would need its certificate in the machine's trusted store, so
-  administrator rights.)
+* `tools/build-menu-package.ps1` builds the package in the workflow and
+  signs it with a self-signed certificate made for that build, whose private
+  key is thrown away at once: trusting the certificate
+  (`planche-contact-menu.cer`) lets in this package and nothing else.
+  Windows refuses a menu handler in an unsigned package (0x80073D2B), and a
+  self-signed package whose certificate is not among the trusted people of
+  the machine.
 * `menu-package.ps1`, installed with the programs, registers the package, or
-  removes it. When the package is registered, the classic entry is not: one entry
+  removes it. Before registering, it puts the certificate among the
+  machine's trusted people, as administrator (one request, once per
+  version); if the request is refused, the classic entry is used. When the package is registered, the classic entry is not: one entry
   only under "Show more options". On Windows 10, or if the registration
   fails, the classic entry is used.
 

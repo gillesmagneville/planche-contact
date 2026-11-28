@@ -78,6 +78,17 @@ if ($firstLevel) {
     if ($package.Version -ne "$version.0") { Fail "the menu package has version $($package.Version), not $version.0" }
     if (Test-Path -LiteralPath $classKey) { Fail 'the classic menu handler is registered too (two entries)' }
     Write-Host "ok: the Windows 11 menu package is registered ($($package.PackageFullName))"
+    # Signed by the certificate installed with it, which the installer had
+    # trusted as administrator (an unsigned package cannot declare the entry).
+    $certificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2((Join-Path $dir 'planche-contact-menu.cer'))
+    $store = New-Object System.Security.Cryptography.X509Certificates.X509Store('TrustedPeople', 'LocalMachine')
+    $store.Open('ReadOnly')
+    $trusted = $store.Certificates.Find('FindByThumbprint', $certificate.Thumbprint, $false).Count
+    $store.Close()
+    if ($trusted -ne 1) { Fail "the certificate of the menu package is not among the machine's trusted people" }
+    $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $dir 'planche-contact-menu.msix')
+    if ($signature.SignerCertificate.Thumbprint -ne $certificate.Thumbprint) { Fail 'the menu package is not signed by its certificate' }
+    Write-Host "ok: the menu package is signed, its certificate trusted ($($certificate.Thumbprint))"
     # What File Explorer does first: obtain the class of the entry, which COM
     # serves from planche_contact_menu.dll in a surrogate (dllhost.exe).
     try {

@@ -151,13 +151,17 @@ déclarées par un paquet. `shell-menu/` est cette entrée :
   la déclare, dans un substitut COM : c'est `dllhost.exe` qui charge la DLL,
   jamais `explorer.exe`. Il ne contient que son manifeste et ses logos ; les
   fichiers restent dans le dossier d'installation (`-ExternalLocation`).
-* `tools/build-menu-package.ps1` construit le paquet dans le workflow, non
-  signé : son éditeur porte l'identifiant « non signé » de Microsoft, que
-  Windows 11 installe avec `Add-AppxPackage -AllowUnsigned`. (Un paquet
-  auto-signé demanderait son certificat dans le magasin de confiance de la
-  machine, donc des droits d'administrateur.)
+* `tools/build-menu-package.ps1` construit le paquet dans le workflow et le
+  signe avec un certificat auto-signé créé pour cette construction, dont la
+  clé privée est aussitôt détruite : faire confiance au certificat
+  (`planche-contact-menu.cer`) n'admet que ce paquet. Windows refuse un
+  gestionnaire de menu dans un paquet non signé (0x80073D2B), et un paquet
+  auto-signé dont le certificat n'est pas parmi les personnes de confiance
+  de la machine.
 * `menu-package.ps1`, installé avec les programmes, enregistre le paquet, ou
-  le retire. Quand le paquet est enregistré, l'entrée
+  le retire. Avant l'enregistrement, il place le certificat parmi les
+  personnes de confiance de la machine, en administrateur (une demande, une
+  fois par version) ; si elle est refusée, l'entrée classique est utilisée. Quand le paquet est enregistré, l'entrée
   classique ne l'est pas : une seule entrée dans « Afficher plus
   d'options ». Sous Windows 10, ou si l'enregistrement échoue, l'entrée
   classique est utilisée.

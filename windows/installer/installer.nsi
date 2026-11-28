@@ -10,8 +10,9 @@
 ;   ICON      path to the .ico icon
 ;
 ; The installation is per user: everything goes under the user's own
-; folders and registry (HKEY_CURRENT_USER), so no administrator rights are
-; asked for.
+; folders and registry (HKEY_CURRENT_USER), so the installer itself runs
+; without administrator rights. On Windows 11 only, menu-package.ps1 asks
+; for them once, to trust the certificate of the menu package.
 ;
 ; The installer speaks the four languages of the program. NSIS picks that of
 ; Windows; English, declared first, is used when Windows is in another
