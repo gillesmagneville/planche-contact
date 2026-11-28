@@ -18,7 +18,7 @@ namespace PlancheContact;
 public sealed partial class MainWindow
 {
     private const int PreviewPageSize = 10;
-    private const int PreviewThumbSize = 90;
+    private const int PreviewThumbSize = 80;
 
     private readonly TextBlock _previewStatus = Ui.Text("", dim: true);
     private readonly StackPanel _previewStrip = new() { Orientation = Orientation.Horizontal, Spacing = 8, Height = PreviewThumbSize };
@@ -35,8 +35,9 @@ public sealed partial class MainWindow
 
     private StackPanel BuildPreviewStrip()
     {
-        var panel = new StackPanel { Spacing = 6 };
-        panel.Children.Add(_previewStatus);
+        // The status and the page buttons share a row, under the thumbnails:
+        // the form keeps to the height of a 1920x1080 screen at 125 %.
+        var panel = new StackPanel { Spacing = 4 };
         panel.Children.Add(new ScrollViewer
         {
             Content = _previewStrip,
@@ -63,11 +64,17 @@ public sealed partial class MainWindow
                 LoadPreviewPage(_previewPage + 1);
             }
         };
-        var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+        var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
         navigation.Children.Add(_previewPrevious);
         navigation.Children.Add(_previewPages);
         navigation.Children.Add(_previewNext);
-        panel.Children.Add(navigation);
+        var below = Ui.Columns(Ui.Star(), GridLength.Auto);
+        below.ColumnSpacing = 12;
+        _previewStatus.VerticalAlignment = VerticalAlignment.Center;
+        _previewStatus.TextTrimming = TextTrimming.CharacterEllipsis;
+        Ui.Place(below, _previewStatus, row: 0);
+        Ui.Place(below, navigation, row: 0, column: 1);
+        panel.Children.Add(below);
         return panel;
     }
 

@@ -34,7 +34,8 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   (« Afficher plus d'options » sous Windows 11).
 - L'onglet Génération a l'agencement de la fenêtre Linux : libellés à gauche
   des champs, mêmes rangées, et une fenêtre qui s'ouvre à la hauteur de son
-  contenu au lieu de devoir défiler.
+  contenu au lieu de devoir défiler ; contrôles compacts et espacements
+  resserrés, pour tenir sur un écran 1920×1080 à 125 %.
 
 ## 2026-11-27 — v5.3.0
 

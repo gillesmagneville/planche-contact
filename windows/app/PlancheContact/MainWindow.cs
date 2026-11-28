@@ -273,14 +273,14 @@ public sealed partial class MainWindow : Window
     // Widths of the fields, as the width_chars of the Linux window (about
     // 8 px per character).
     private const double TitleWidth = 360, AuthorWidth = 290, FolderWidth = 545, WatermarkWidth = 150, SliderWidth = 220;
-    private const double LogMinHeight = 80;
+    private const double LogMinHeight = 60;
 
     private readonly ScrollViewer _formScroll = new()
     {
         HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
-    private readonly Grid _bottomPart = new() { RowSpacing = 12 };
+    private readonly Grid _bottomPart = new() { RowSpacing = 8 };
 
     private void BuildGenerationTab()
     {
@@ -289,12 +289,12 @@ public sealed partial class MainWindow : Window
         // bottom — buttons, status, progress, log — always visible; the log
         // takes the rest of the height. Labels are on the left of their field,
         // and the rows are those of the Linux window.
-        _generationTab.Padding = new Thickness(25, 12, 25, 16);
-        _generationTab.RowSpacing = 12;
+        _generationTab.Padding = new Thickness(25, 8, 25, 12);
+        _generationTab.RowSpacing = 8;
         _generationTab.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _generationTab.RowDefinitions.Add(new RowDefinition { Height = Ui.Star() });
 
-        var form = new StackPanel { Spacing = 12, Padding = new Thickness(4) };
+        var form = new StackPanel { Spacing = 8, Padding = new Thickness(4) };
         _formScroll.Content = form;
         Ui.Place(_generationTab, _formScroll, row: 0);
 
@@ -465,7 +465,7 @@ public sealed partial class MainWindow : Window
     /// <summary>The options, in the grid of the Linux window (8 columns, 6 rows).</summary>
     private Grid BuildOptions()
     {
-        var grid = new Grid { ColumnSpacing = 10, RowSpacing = 6 };
+        var grid = new Grid { ColumnSpacing = 10, RowSpacing = 4 };
         for (var i = 0; i < 8; i++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
