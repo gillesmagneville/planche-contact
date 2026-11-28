@@ -31,12 +31,16 @@ pub fn install_dir() -> std::io::Result<PathBuf> {
 /// Writes the selection file in the user's temporary folder and returns its
 /// path. The engine deletes it once read.
 pub fn write_selection_file(paths: &[String]) -> std::io::Result<PathBuf> {
+    // The clock of Windows can give two calls the same time: a counter keeps
+    // the names of one process apart (two tests run at once write two files).
+    static SEQUENCE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let sequence = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let name = format!(
-        "planche-contact-selection-{}-{stamp}.txt",
+        "planche-contact-selection-{}-{stamp}-{sequence}.txt",
         std::process::id()
     );
     let path = std::env::temp_dir().join(name);
