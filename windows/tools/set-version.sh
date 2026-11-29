@@ -31,12 +31,12 @@ awk -v version="$VERSION" '
 
 # Cargo.lock: the version line that follows the name of each of our programs.
 awk -v version="$VERSION" '
-    /^name = "(planche-contact-engine|planche-contact-verb)"$/ { ours = 1; print; next }
+    /^name = "planche-contact-(engine|verb|menu)"$/ { ours = 1; print; next }
     ours && /^version = / { print "version = \"" version "\""; ours = 0; next }
     { ours = 0; print }
 ' Cargo.lock > Cargo.lock.new && mv Cargo.lock.new Cargo.lock
 
 grep -q "^version = \"$VERSION\"$" Cargo.toml || { echo "error: Cargo.toml was not updated" >&2; exit 1; }
-[ "$(grep -c "^version = \"$VERSION\"$" Cargo.lock)" -ge 2 ] || { echo "error: Cargo.lock was not updated" >&2; exit 1; }
+[ "$(grep -c "^version = \"$VERSION\"$" Cargo.lock)" -ge 3 ] || { echo "error: Cargo.lock was not updated" >&2; exit 1; }
 
 echo "Version set to $VERSION in VERSION, Cargo.toml and Cargo.lock."
