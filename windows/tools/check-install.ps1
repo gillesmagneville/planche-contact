@@ -130,6 +130,24 @@ if ((Test-Path $crashLog) -and (Get-Content $crashLog -Raw).Trim()) {
 }
 Write-Host 'ok: the installed window starts and stays up'
 
+# ------------------------------------------------------------- upgrade
+# An installation over this one, as a user installs a new version: the
+# Windows 11 package must be registered again, the classic entry not.
+$run = Start-Process -FilePath (Resolve-Path $Installer).Path -ArgumentList '/S' -Wait -PassThru
+if ($run.ExitCode -ne 0) { Fail "the installer, run again, ended with exit code $($run.ExitCode)" }
+if ($firstLevel) {
+    $package = Get-AppxPackage -Name $packageName
+    if ($null -eq $package) {
+        Get-Content (Join-Path $env:TEMP 'planche-contact-verb.log') -ErrorAction SilentlyContinue
+        Get-AppxLog -ErrorAction SilentlyContinue | Select-Object -Last 15 | Format-List TimeCreated, Message
+        Fail 'the Windows 11 menu package is not registered after an installation over the previous one'
+    }
+    if (Test-Path -LiteralPath $classKey) { Fail 'the classic menu handler is registered after an installation over the previous one' }
+} elseif (-not (Test-Path -LiteralPath $classKey)) {
+    Fail 'the menu handler is not registered after an installation over the previous one'
+}
+Write-Host 'ok: an installation over the previous one registers the same menu entry'
+
 # ----------------------------------------------------------- uninstall
 # The NSIS uninstaller copies itself to the temporary folder and returns at
 # once: wait for the folder to go.
