@@ -55,9 +55,9 @@ Get-Content .\planche-contact-X.Y.Z-setup.exe.sha256
   language) are kept.
 
 If the **earlier version for Windows** (GTK window, installed for all users
-in `C:\Program Files\Planche-Contact`) is still installed, the installer says
-so: uninstall it first from Settings > Apps, otherwise the File Explorer menu
-shows two entries. The new version keeps its last folders and language.
+in `C:\Program Files\Planche-Contact`) is still installed, the installer offers
+to uninstall it, files and registry keys (Windows asks for administrator
+permission); otherwise the File Explorer menu would show two entries. The new version keeps its last folders and language.
 
 ## Usage
 

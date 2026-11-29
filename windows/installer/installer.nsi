@@ -92,6 +92,11 @@ LangString ERR_WINDOWS ${LANG_FRENCH}  "${PRODUCT} nécessite Windows 10 (versio
 LangString ERR_WINDOWS ${LANG_SPANISH} "${PRODUCT} necesita Windows 10 (versión 1809 o posterior) o Windows 11, de 64 bits."
 LangString ERR_WINDOWS ${LANG_GERMAN}  "${PRODUCT} benötigt ein 64-Bit-Windows 10 (Version 1809 oder neuer) oder Windows 11."
 
+LangString ASK_OLD ${LANG_ENGLISH} "An earlier version of ${PRODUCT} (GTK window) is installed for all users. Its File Explorer menu entry would show beside the new one.$\r$\n$\r$\nUninstall it now, with its files and registry keys? Windows will ask for administrator permission.$\r$\n$\r$\nYes: uninstall it, then continue.$\r$\nNo: keep it and continue.$\r$\nCancel: stop the installation."
+LangString ASK_OLD ${LANG_FRENCH}  "Une version précédente de ${PRODUCT} (fenêtre GTK) est installée pour tous les utilisateurs. Son entrée dans le menu de l'Explorateur de fichiers s'afficherait à côté de la nouvelle.$\r$\n$\r$\nLa désinstaller maintenant, avec ses fichiers et ses clés de registre ? Windows demandera l'autorisation d'administrateur.$\r$\n$\r$\nOui : la désinstaller, puis continuer.$\r$\nNon : la garder et continuer.$\r$\nAnnuler : arrêter l'installation."
+LangString ASK_OLD ${LANG_SPANISH} "Hay una versión anterior de ${PRODUCT} (ventana GTK) instalada para todos los usuarios. Su entrada en el menú del Explorador de archivos aparecería junto a la nueva.$\r$\n$\r$\n¿Desinstalarla ahora, con sus archivos y claves del registro? Windows pedirá permiso de administrador.$\r$\n$\r$\nSí: desinstalarla y continuar.$\r$\nNo: conservarla y continuar.$\r$\nCancelar: detener la instalación."
+LangString ASK_OLD ${LANG_GERMAN}  "Eine frühere Version von ${PRODUCT} (GTK-Fenster) ist für alle Benutzer installiert. Ihr Eintrag im Menü des Datei-Explorers würde neben dem neuen erscheinen.$\r$\n$\r$\nJetzt deinstallieren, mit ihren Dateien und Registrierungsschlüsseln? Windows fragt nach Administratorrechten.$\r$\n$\r$\nJa: deinstallieren und fortfahren.$\r$\nNein: behalten und fortfahren.$\r$\nAbbrechen: Installation beenden."
+
 LangString WARN_OLD ${LANG_ENGLISH} "An earlier version of ${PRODUCT} is installed for all users. Uninstall it first (Settings > Apps > Installed apps), otherwise the File Explorer menu will show two entries.$\r$\n$\r$\nContinue anyway?"
 LangString WARN_OLD ${LANG_FRENCH}  "Une version précédente de ${PRODUCT} est installée pour tous les utilisateurs. Désinstallez-la d'abord (Paramètres > Applications > Applications installées), sinon le menu de l'Explorateur de fichiers affichera deux entrées.$\r$\n$\r$\nContinuer quand même ?"
 LangString WARN_OLD ${LANG_SPANISH} "Hay una versión anterior de ${PRODUCT} instalada para todos los usuarios. Desinstálela primero (Configuración > Aplicaciones > Aplicaciones instaladas); de lo contrario, el menú del Explorador de archivos mostrará dos entradas.$\r$\n$\r$\n¿Continuar de todos modos?"
@@ -149,14 +154,38 @@ Function .onInit
         Abort
     ${EndIf}
 
-    ; The earlier version (GTK window) has its own menu entry and its own
-    ; uninstaller, which needs administrator rights: only the user can
-    ; remove it. Say so before going on.
+    ; The earlier version (GTK window, installed for all users) has its own
+    ; menu entry and its own uninstaller, which needs administrator rights.
+    ; Offer to run that uninstaller: Windows asks for the rights. It is an
+    ; NSIS uninstaller, which starts a copy of itself and returns at once:
+    ; its uninstall key tells when it has finished (up to 3 minutes).
     ClearErrors
-    ReadRegStr $0 HKLM "${OLD_UNINSTALL_KEY}" "DisplayName"
+    ReadRegStr $0 HKLM "${OLD_UNINSTALL_KEY}" "UninstallString"
     ${IfNot} ${Errors}
-        MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(WARN_OLD)" /SD IDOK IDOK +2
+        MessageBox MB_YESNOCANCEL|MB_ICONQUESTION "$(ASK_OLD)" /SD IDNO IDYES old_remove IDNO old_done
         Abort
+    old_remove:
+        StrCpy $1 $0 1
+        ${If} $1 == '"'
+            StrCpy $0 $0 "" 1
+            StrCpy $0 $0 -1
+        ${EndIf}
+        ClearErrors
+        ExecShellWait "open" "$0"
+        IfErrors old_failed
+        StrCpy $1 0
+    old_wait:
+        ClearErrors
+        ReadRegStr $2 HKLM "${OLD_UNINSTALL_KEY}" "UninstallString"
+        IfErrors old_done
+        IntOp $1 $1 + 1
+        IntCmp $1 360 old_failed
+        Sleep 500
+        Goto old_wait
+    old_failed:
+        MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(WARN_OLD)" /SD IDOK IDOK old_done
+        Abort
+    old_done:
     ${EndIf}
 FunctionEnd
 

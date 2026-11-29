@@ -32,6 +32,8 @@ GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
   the classic entry stays ("Show more options" on Windows 11). The entry
   hides itself under "Show more options", where Windows lists it too, so
   that it shows once. The installer runs no PowerShell script.
+- The installer offers to uninstall the earlier version for Windows (GTK
+  window) itself, instead of only asking the user to.
 - The Generation tab has the layout of the Linux window: labels on the left
   of their fields, the same rows, and a window that opens at the height of
   its content instead of having to be scrolled; compact controls and

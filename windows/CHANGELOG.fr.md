@@ -34,6 +34,8 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   (« Afficher plus d'options » sous Windows 11). L'entrée se cache dans
   « Afficher plus d'options », où Windows la liste aussi, pour n'apparaître
   qu'une fois. L'installeur ne lance plus aucun script PowerShell.
+- L'installeur propose de désinstaller lui-même la version précédente pour
+  Windows (fenêtre GTK), au lieu de seulement demander de le faire.
 - L'onglet Génération a l'agencement de la fenêtre Linux : libellés à gauche
   des champs, mêmes rangées, et une fenêtre qui s'ouvre à la hauteur de son
   contenu au lieu de devoir défiler ; contrôles compacts et espacements

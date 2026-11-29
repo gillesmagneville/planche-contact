@@ -58,9 +58,9 @@ Get-Content .\planche-contact-X.Y.Z-setup.exe.sha256
 
 Si la **version précédente pour Windows** (fenêtre GTK, installée pour tous
 les utilisateurs dans `C:\Program Files\Planche-Contact`) est encore
-installée, l'installeur le signale : désinstallez-la d'abord depuis
-Paramètres > Applications, sinon le menu de l'Explorateur affichera deux
-entrées. La nouvelle version reprend ses derniers dossiers et sa langue.
+installée, l'installeur propose de la désinstaller, fichiers et clés de
+registre compris (Windows demande l'autorisation d'administrateur) ; sinon
+le menu de l'Explorateur afficherait deux entrées. La nouvelle version reprend ses derniers dossiers et sa langue.
 
 ## Utilisation
 
