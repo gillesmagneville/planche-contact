@@ -41,7 +41,9 @@ sur GitHub en sont tirées (voir « Publier une version » dans
 - L'onglet Génération a l'agencement de la fenêtre Linux : libellés à gauche
   des champs, mêmes rangées, et une fenêtre qui s'ouvre à la hauteur de son
   contenu au lieu de devoir défiler ; contrôles compacts et espacements
-  resserrés, pour tenir sur un écran 1920×1080 à 125 %.
+  resserrés, pour tenir sur un écran 1920×1080 à 125 %. Les réglages
+  avancés tiennent sur moins de rangées, et la fenêtre s'agrandit tant
+  qu'ils sont ouverts, pour qu'ils s'affichent sans défiler.
 
 ## 2026-11-27 — v5.3.0
 

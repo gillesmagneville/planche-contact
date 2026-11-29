@@ -51,12 +51,12 @@ public sealed partial class MainWindow
 
     private void BuildAdvancedSettings()
     {
-        var box = new StackPanel { Spacing = 10, Padding = new Thickness(0, 0, 16, 0) };
+        var box = new StackPanel { Spacing = 8, Padding = new Thickness(0, 0, 16, 0) };
 
-        // Layout.
+        // Layout, in four columns: three rows instead of four.
         box.Children.Add(Ui.Title(_t.T("adv.layout_subtitle"), "BodyStrongTextBlockStyle"));
-        var layout = Ui.Columns(Ui.Star(), Ui.Star(), Ui.Star());
-        Ui.Rows(layout, 4);
+        var layout = Ui.Columns(Ui.Star(), Ui.Star(), Ui.Star(), Ui.Star());
+        Ui.Rows(layout, 3);
         _advTemplate = ChoiceCombo("adv.template_label", Choices.LayoutTemplates, "adv.template.");
         _advTemplate.SelectionChanged += (_, _) => UpdateAdvancedSensitivity();
         _advOrientation = ChoiceCombo("adv.orientation_label", Choices.Orientations, "adv.orientation.");
@@ -73,22 +73,22 @@ public sealed partial class MainWindow
 
         _advMargin = Ui.Number(_t.T("adv.margin_label"), 0, 60);
         _advSpacing = Ui.Number(_t.T("adv.spacing_label"), 0, 40);
-        Ui.Place(layout, _advMargin, row: 2);
-        Ui.Place(layout, _advSpacing, row: 2, column: 1);
+        Ui.Place(layout, _advMargin, row: 1, column: 2);
+        Ui.Place(layout, _advSpacing, row: 1, column: 3);
 
         _advTitlePosition = ChoiceCombo("adv.title_position_label", Choices.HeaderPositions, "adv.header_position.");
         _advAuthorPosition = ChoiceCombo("adv.author_position_label", Choices.HeaderPositions, "adv.header_position.");
         _advPageNumbering.Content = _t.T("adv.page_numbering_label");
         _advPageNumbering.VerticalAlignment = VerticalAlignment.Bottom;
         ToolTipService.SetToolTip(_advPageNumbering, _t.T("adv.page_numbering_tooltip"));
-        Ui.Place(layout, _advTitlePosition, row: 3);
-        Ui.Place(layout, _advAuthorPosition, row: 3, column: 1);
-        Ui.Place(layout, _advPageNumbering, row: 3, column: 2);
+        Ui.Place(layout, _advTitlePosition, row: 2);
+        Ui.Place(layout, _advAuthorPosition, row: 2, column: 1);
+        Ui.Place(layout, _advPageNumbering, row: 2, column: 2);
         box.Children.Add(layout);
 
         // Captions per photo.
         box.Children.Add(Ui.Title(_t.T("adv.captions_subtitle"), "BodyStrongTextBlockStyle"));
-        var captions = Ui.Columns(Ui.Star(), Ui.Star(), Ui.Star());
+        var captions = Ui.Columns(Ui.Star(), Ui.Star(), Ui.Star(), Ui.Star());
         Ui.Rows(captions, 2);
         _advCaptionPosition = ChoiceCombo("adv.caption_position_label", Choices.CaptionPositions, "adv.caption_position.");
         _advCaptionPosition.SelectionChanged += (_, _) => UpdateAdvancedSensitivity();
@@ -100,8 +100,8 @@ public sealed partial class MainWindow
         Ui.Place(captions, _advCaptionLines, row: 0, column: 2);
         _advCaptionFont = Ui.Number(_t.T("adv.caption_font_size_label"), 6, 24);
         _advCaptionAlignment = ChoiceCombo("adv.caption_alignment_label", Choices.CaptionAlignments, "adv.caption_alignment.");
-        Ui.Place(captions, _advCaptionFont, row: 1);
-        Ui.Place(captions, _advCaptionAlignment, row: 1, column: 1);
+        Ui.Place(captions, _advCaptionFont, row: 0, column: 3);
+        Ui.Place(captions, _advCaptionAlignment, row: 1);
         box.Children.Add(captions);
 
         box.Children.Add(Ui.Text(_t.T("adv.caption_fields_label")));
@@ -319,6 +319,7 @@ public sealed partial class MainWindow
         }
         _advStatus.Text = "";
         _advDialog.XamlRoot = Content.XamlRoot;
+        var restore = MakeRoomForAdvancedSettings();
         _dialogOpen = true;
         try
         {
@@ -327,7 +328,43 @@ public sealed partial class MainWindow
         finally
         {
             _dialogOpen = false;
+            restore();
         }
+    }
+
+    /// <summary>
+    /// The dialog is drawn inside the main window, which is only as tall as
+    /// its own form: make the window taller for the time the dialog is open,
+    /// as far as the screen allows, so that the settings show without
+    /// scrolling. Returns what puts the window back as it was.
+    /// </summary>
+    private Action MakeRoomForAdvancedSettings()
+    {
+        if (_advDialog?.Content is not FrameworkElement content)
+        {
+            return () => { };
+        }
+        // The content at the width the dialog gives it, plus the title, the
+        // button row and the margins of the dialog.
+        const double DialogChrome = 200;
+        content.Measure(new Windows.Foundation.Size(900, double.PositiveInfinity));
+        // Before its first showing the content has no templates yet and
+        // measures short: never count less than it takes once shown.
+        const double ShownHeight = 680;
+        var needed = Math.Max(content.DesiredSize.Height, ShownHeight) + DialogChrome;
+        var scale = Scale;
+        var client = AppWindow.ClientSize.Height / scale;
+        if (needed <= client)
+        {
+            return () => { };
+        }
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var size = AppWindow.Size;
+        var position = AppWindow.Position;
+        var height = Math.Min(size.Height + (int)Math.Ceiling((needed - client) * scale), area.Height);
+        var top = Math.Clamp(position.Y - (height - size.Height) / 2, area.Y, area.Y + area.Height - height);
+        AppWindow.MoveAndResize(new RectInt32(position.X, top, size.Width, height));
+        return () => AppWindow.MoveAndResize(new RectInt32(position.X, position.Y, size.Width, size.Height));
     }
 
     /// <summary>

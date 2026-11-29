@@ -39,7 +39,9 @@ GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
 - The Generation tab has the layout of the Linux window: labels on the left
   of their fields, the same rows, and a window that opens at the height of
   its content instead of having to be scrolled; compact controls and
-  tighter spacing, so that it fits a 1920×1080 screen at 125 %.
+  tighter spacing, so that it fits a 1920×1080 screen at 125 %. The
+  advanced settings take fewer rows, and the window grows while they are
+  open so that they show without scrolling.
 
 ## 2026-11-27 — v5.3.0
 
