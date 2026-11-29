@@ -91,11 +91,11 @@ if [ -n "$APP_DIR" ]; then
     cp -a "$APP_DIR/." "$DIST_DIR/"
     cp "$RUST_OUT/planche-contact-engine.exe" "$DIST_DIR/engine/"
     cp "$RUST_OUT/$VERB_EXE" "$DIST_DIR/"
-    # The Windows 11 menu entry: its DLL and its registration script. Its
-    # package is built and signed on Windows only (tools/build-menu-package.ps1):
-    # without it, the installer registers the classic entry.
+    # The Windows 11 menu entry: its DLL (planche-contact-verb.exe registers
+    # it). Its package is built and signed on Windows only
+    # (tools/build-menu-package.ps1): without it, the installer registers the
+    # classic entry.
     cp "$RUST_OUT/planche_contact_menu.dll" "$DIST_DIR/"
-    cp "$ROOT/installer/menu-package.ps1" "$DIST_DIR/"
     mkdir -p "$DIST_DIR/docs"
     cp "$ROOT"/docs/planche-contact-manual*.html "$DIST_DIR/docs/"
 fi

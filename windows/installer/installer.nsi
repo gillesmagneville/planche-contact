@@ -11,7 +11,7 @@
 ;
 ; The installation is per user: everything goes under the user's own
 ; folders and registry (HKEY_CURRENT_USER), so the installer itself runs
-; without administrator rights. On Windows 11 only, menu-package.ps1 asks
+; without administrator rights. On Windows 11 only, the menu handler asks
 ; for them once, to trust the certificate of the menu package.
 ;
 ; The installer speaks the four languages of the program. NSIS picks that of
@@ -44,9 +44,6 @@ Unicode true
 ; The earlier version for Windows (GTK window, installed for all users).
 !define OLD_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PlancheContact"
 !define PROJECT_URL "https://github.com/gillesmagneville/planche-contact-windows"
-; Windows PowerShell, 64-bit (the installer is a 32-bit program: "sysnative"
-; reaches the real System32), for menu-package.ps1.
-!define POWERSHELL "$WINDIR\sysnative\WindowsPowerShell\v1.0\powershell.exe"
 
 Name "${PRODUCT}"
 OutFile "${OUTFILE}"
@@ -194,10 +191,9 @@ Section "Install"
     ; (the list of file types may differ between versions), then the files
     ; of the previous version (none must linger among those of the new one).
     ${If} ${FileExists} "$INSTDIR\${VERB_EXE}"
-        ${If} ${FileExists} "$INSTDIR\menu-package.ps1"
-            nsExec::Exec '"${POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\menu-package.ps1" -Unregister'
-            Pop $0
-        ${EndIf}
+        ; The package of the Windows 11 menu is replaced by the new handler
+        ; below (--register-package removes the earlier version first): the
+        ; earlier handler may not know --unregister-package.
         ExecWait '"$INSTDIR\${VERB_EXE}" --unregister'
         RMDir /r "$INSTDIR"
     ${EndIf}
@@ -225,18 +221,17 @@ Section "Install"
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" "$0"
 
     ; "Open in Planche-Contact" in the File Explorer menu. On Windows 11, on
-    ; the first level of the menu: a sparse package (menu-package.ps1 says 0
-    ; when it is registered, 2 on Windows 10). Otherwise, or if that fails,
+    ; the first level of the menu: a sparse package (the handler says 0 when
+    ; it is registered, 2 on Windows 10). Otherwise, or if that fails,
     ; the classic entry ("Show more options" on Windows 11) - never both,
     ; which would show the entry twice under "Show more options". File
     ; Explorer is restarted after an interactive installation, so that the
     ; new entry shows at once.
-    StrCpy $1 " -RestartExplorer"
+    StrCpy $1 " --restart-explorer"
     ${If} ${Silent}
         StrCpy $1 ""
     ${EndIf}
-    nsExec::Exec '"${POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\menu-package.ps1" -Register$1'
-    Pop $2
+    ExecWait '"$INSTDIR\${VERB_EXE}" --register-package$1' $2
     ${If} $2 != 0
         ExecWait '"$INSTDIR\${VERB_EXE}" --register' $0
         ${If} $0 != 0
@@ -254,8 +249,7 @@ Section "Uninstall"
     SetShellVarContext current
 
     ; First the menu entries, while what removes them is there.
-    nsExec::Exec '"${POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\menu-package.ps1" -Unregister'
-    Pop $0
+    ExecWait '"$INSTDIR\${VERB_EXE}" --unregister-package'
     ExecWait '"$INSTDIR\${VERB_EXE}" --unregister'
 
     Delete "$SMPROGRAMS\${PRODUCT}.lnk"

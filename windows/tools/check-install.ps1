@@ -70,7 +70,7 @@ $firstLevel = ([Environment]::OSVersion.Version.Build -ge 22000) -and (Test-Path
 if ($firstLevel) {
     $package = Get-AppxPackage -Name $packageName
     if ($null -eq $package) {
-        # What menu-package.ps1 reported, and what the deployment service says.
+        # What the handler reported, and what the deployment service says.
         Get-Content (Join-Path $env:TEMP 'planche-contact-verb.log') -ErrorAction SilentlyContinue
         Get-AppxLog -ErrorAction SilentlyContinue | Select-Object -Last 15 | Format-List TimeCreated, Message
         Fail "the Windows 11 menu package $packageName is not registered"

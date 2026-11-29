@@ -11,8 +11,8 @@
 # signed: trusting the certificate (DIST\planche-contact-menu.cer) lets in
 # this package and nothing else.
 #
-# installer\menu-package.ps1 (copied to DIST too) trusts the certificate
-# and registers the package at installation. Needs makeappx.exe and
+# planche-contact-verb.exe --register-package trusts the certificate and
+# registers the package at installation (shell-verb/src/package.rs). Needs makeappx.exe and
 # signtool.exe of the Windows SDK.
 #
 # Usage:
@@ -29,8 +29,7 @@ $version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
 # manifest. Fixed, so that the package keeps its identity from one build to
 # the next although each build has its own certificate.
 $publisher = 'CN=Planche-Contact'
-# installer\menu-package.ps1 recognises the certificates of earlier builds
-# by this name, to take them out of the trusted store.
+# The name of the certificate in the store.
 $friendlyName = 'Planche-Contact menu package'
 
 function Find-SdkTool([string] $name) {
@@ -81,5 +80,4 @@ try {
     Remove-Item -Force "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue
 }
 
-Copy-Item (Join-Path $root 'installer\menu-package.ps1') $Dist
 Write-Host "Built $package (version $version.0, signed by $($cert.Thumbprint))"

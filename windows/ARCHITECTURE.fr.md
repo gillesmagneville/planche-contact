@@ -158,10 +158,18 @@ déclarées par un paquet. `shell-menu/` est cette entrée :
   gestionnaire de menu dans un paquet non signé (0x80073D2B), et un paquet
   auto-signé dont le certificat n'est pas parmi les personnes de confiance
   de la machine.
-* `menu-package.ps1`, installé avec les programmes, enregistre le paquet, ou
-  le retire. Avant l'enregistrement, il place le certificat parmi les
-  personnes de confiance de la machine, en administrateur (une demande, une
-  fois par version) ; si elle est refusée, l'entrée classique est utilisée. Quand le paquet est enregistré, l'entrée
+* `planche-contact-verb.exe --register-package` (`shell-verb/src/package.rs`)
+  enregistre le paquet, `--unregister-package` le retire. Avant
+  l'enregistrement, il place le certificat parmi les personnes de confiance
+  de la machine, dans une copie de lui-même lancée en administrateur (une
+  demande, une fois par version) ; si elle est refusée, l'entrée classique
+  est utilisée. Aucun script PowerShell à l'installation : les antivirus
+  prennent un script caché qui fait confiance à un certificat pour les
+  habitudes d'un logiciel malveillant.
+* Windows liste aussi une entrée de paquet dans « Afficher plus
+  d'options » : la DLL reconnaît le menu classique au site qui lui est
+  donné (`IObjectWithSite`) et s'y cache, comme la version précédente pour
+  Windows. Quand le paquet est enregistré, l'entrée
   classique ne l'est pas : une seule entrée dans « Afficher plus
   d'options ». Sous Windows 10, ou si l'enregistrement échoue, l'entrée
   classique est utilisée.
@@ -181,7 +189,7 @@ Contenu installé :
 %LOCALAPPDATA%\Programs\Planche-Contact\
     PlancheContact.exe, PlancheContact.pri, fichiers .NET et Windows App SDK
     planche-contact-verb.exe
-    planche_contact_menu.dll, planche-contact-menu.msix, menu-package.ps1
+    planche_contact_menu.dll, planche-contact-menu.msix, planche-contact-menu.cer
     engine\planche-contact-engine.exe
     docs\planche-contact-manual[.en|.de|.es].html
     Uninstall.exe
@@ -194,7 +202,7 @@ Contenu installé :
 | Les extensions de `engine/src/scanner.rs` | `shell-verb/src/extensions.rs` (un test les compare) |
 | Le nom d'un programme | `shell-verb/src/plan.rs`, `installer/installer.nsi`, le `.csproj`, `build-installer.sh` (des tests comparent les trois premiers) |
 | Les libellés du menu | `shell-verb/src/labels.rs` et la dernière page d'`installer/installer.nsi` (un test les compare) |
-| La classe, la DLL ou le nom du paquet de l'entrée Windows 11 | `shell-menu/src/lib.rs` et `shell-menu/packaging/AppxManifest.template.xml` (un test les compare), `installer/menu-package.ps1`, `tools/check-install.ps1` |
+| La classe, la DLL ou le nom du paquet de l'entrée Windows 11 | `shell-menu/src/lib.rs` et `shell-menu/packaging/AppxManifest.template.xml` (un test les compare), `shell-verb/src/package.rs`, `tools/check-install.ps1` |
 | Une liste de choix du moteur (`info`) | `Choices` dans `app/PlancheContact.Core/Profile.cs` (un test les compare) |
 | Une commande ou un événement du moteur | `app/PlancheContact.Core/Engine/`, et `PROTOCOL_VERSION` si une forme change |
 | `locales/*.py` | Rien ici : reprendre les fichiers Linux tels quels |

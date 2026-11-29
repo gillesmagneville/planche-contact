@@ -12,7 +12,21 @@
 //!     is a photo or a folder).
 //!  3. On a click, `Invoke` receives the whole selection and starts the
 //!     window on it, as the classic handler does.
+//!
+//! Windows lists an entry declared by a package twice: on the first level
+//! and, as for the menu of Windows 10, under "Show more options". It is the
+//! same object, called in two different ways (measured with a logging build
+//! of the earlier version for Windows, on Windows 11 build 26300):
+//!   new menu       the site only offers IServiceProvider and IObjectWithSite;
+//!                  GetState comes first, with fOkToBeSlow = TRUE
+//!   classic menu   the site is the classic menu object: it also offers
+//!                  IOleWindow and IContextMenu / IContextMenu2 / IContextMenu3;
+//!                  GetState comes last, with fOkToBeSlow = FALSE
+//! The entry hides itself in the second case. Both signs are required, so
+//! that a change in a future Windows can only make the classic copy come
+//! back, never make the first-level entry disappear.
 
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 
 use windows::core::{
@@ -28,10 +42,12 @@ use windows::Win32::System::LibraryLoader::{
     GetModuleFileNameW, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
     GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
 };
+use windows::Win32::System::Ole::{IObjectWithSite, IObjectWithSite_Impl, IOleWindow};
 use windows::Win32::System::SystemServices::{SFGAO_FILESYSTEM, SFGAO_FOLDER};
 use windows::Win32::UI::Shell::{
-    IEnumExplorerCommand, IExplorerCommand, IExplorerCommand_Impl, IShellItemArray, SHStrDupW,
-    ECF_DEFAULT, ECS_ENABLED, ECS_HIDDEN, SIGDN_FILESYSPATH,
+    IContextMenu, IContextMenu2, IContextMenu3, IEnumExplorerCommand, IExplorerCommand,
+    IExplorerCommand_Impl, IShellItemArray, SHStrDupW, ECF_DEFAULT, ECS_ENABLED, ECS_HIDDEN,
+    SIGDN_FILESYSPATH,
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 
@@ -102,8 +118,22 @@ fn selection_kinds(items: &IShellItemArray) -> Vec<(String, bool)> {
     kinds
 }
 
-#[implement(IExplorerCommand)]
-struct OpenCommand;
+/// Whether the site handed to the object is the classic menu (see the
+/// module description).
+fn is_classic_menu_site(site: &IUnknown) -> bool {
+    site.cast::<IContextMenu>().is_ok()
+        && site.cast::<IContextMenu2>().is_ok()
+        && site.cast::<IContextMenu3>().is_ok()
+        && site.cast::<IOleWindow>().is_ok()
+}
+
+#[implement(IExplorerCommand, IObjectWithSite)]
+#[derive(Default)]
+struct OpenCommand {
+    site: RefCell<Option<IUnknown>>,
+    /// Set by `SetSite`: the classic menu is calling.
+    classic_site: Cell<bool>,
+}
 
 impl IExplorerCommand_Impl for OpenCommand_Impl {
     fn GetTitle(&self, _items: Ref<IShellItemArray>) -> Result<PWSTR> {
@@ -126,7 +156,11 @@ impl IExplorerCommand_Impl for OpenCommand_Impl {
         Ok(CLASS)
     }
 
-    fn GetState(&self, items: Ref<IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
+    fn GetState(&self, items: Ref<IShellItemArray>, ok_to_be_slow: BOOL) -> Result<u32> {
+        // The copy under "Show more options".
+        if self.classic_site.get() && !ok_to_be_slow.as_bool() {
+            return Ok(ECS_HIDDEN.0 as u32);
+        }
         // No item array: the background of a folder, always offered.
         let shown = match items.as_ref() {
             None => true,
@@ -171,6 +205,31 @@ impl IExplorerCommand_Impl for OpenCommand_Impl {
     }
 }
 
+impl IObjectWithSite_Impl for OpenCommand_Impl {
+    fn SetSite(&self, site: Ref<IUnknown>) -> Result<()> {
+        let site = site.cloned();
+        self.classic_site
+            .set(site.as_ref().is_some_and(is_classic_menu_site));
+        *self.site.borrow_mut() = site;
+        Ok(())
+    }
+
+    fn GetSite(&self, riid: *const GUID, site: *mut *mut core::ffi::c_void) -> Result<()> {
+        if site.is_null() {
+            return Err(E_POINTER.into());
+        }
+        match self.site.borrow().as_ref() {
+            // SAFETY: `riid` and `site` come from the caller, per the COM contract.
+            Some(current) => unsafe { current.query(riid, site).ok() },
+            None => {
+                // SAFETY: checked above.
+                unsafe { *site = std::ptr::null_mut() };
+                Err(E_FAIL.into())
+            }
+        }
+    }
+}
+
 #[implement(IClassFactory)]
 struct Factory;
 
@@ -189,7 +248,7 @@ impl IClassFactory_Impl for Factory_Impl {
         if !outer.is_null() {
             return Err(CLASS_E_NOAGGREGATION.into());
         }
-        let command: IExplorerCommand = OpenCommand.into();
+        let command: IExplorerCommand = OpenCommand::default().into();
         // SAFETY: `riid` and `object` come from the caller, per the COM contract.
         unsafe { command.query(riid, object).ok() }
     }

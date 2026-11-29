@@ -154,10 +154,16 @@ package. `shell-menu/` is that entry:
   Windows refuses a menu handler in an unsigned package (0x80073D2B), and a
   self-signed package whose certificate is not among the trusted people of
   the machine.
-* `menu-package.ps1`, installed with the programs, registers the package, or
-  removes it. Before registering, it puts the certificate among the
-  machine's trusted people, as administrator (one request, once per
-  version); if the request is refused, the classic entry is used. When the package is registered, the classic entry is not: one entry
+* `planche-contact-verb.exe --register-package` (`shell-verb/src/package.rs`)
+  registers the package, `--unregister-package` removes it. Before
+  registering, it puts the certificate among the machine's trusted people,
+  in a copy of itself started as administrator (one request, once per
+  version); if the request is refused, the classic entry is used. No
+  PowerShell script at installation: antivirus programs take a hidden
+  script that trusts a certificate for the habits of malware.
+* Windows also lists a packaged entry under "Show more options": the DLL
+  recognises the classic menu by the site it is given (`IObjectWithSite`)
+  and hides itself there, as the earlier version for Windows did. When the package is registered, the classic entry is not: one entry
   only under "Show more options". On Windows 10, or if the registration
   fails, the classic entry is used.
 
@@ -175,7 +181,7 @@ Installed layout:
 %LOCALAPPDATA%\Programs\Planche-Contact\
     PlancheContact.exe, PlancheContact.pri, .NET and Windows App SDK files
     planche-contact-verb.exe
-    planche_contact_menu.dll, planche-contact-menu.msix, menu-package.ps1
+    planche_contact_menu.dll, planche-contact-menu.msix, planche-contact-menu.cer
     engine\planche-contact-engine.exe
     docs\planche-contact-manual[.en|.de|.es].html
     Uninstall.exe
@@ -188,7 +194,7 @@ Installed layout:
 | The extensions of `engine/src/scanner.rs` | `shell-verb/src/extensions.rs` (a test compares them) |
 | A program name | `shell-verb/src/plan.rs`, `installer/installer.nsi`, the `.csproj`, `build-installer.sh` (tests compare the first three) |
 | The menu labels | `shell-verb/src/labels.rs` and the last page of `installer/installer.nsi` (a test compares them) |
-| The class, DLL or package name of the Windows 11 entry | `shell-menu/src/lib.rs` and `shell-menu/packaging/AppxManifest.template.xml` (a test compares them), `installer/menu-package.ps1`, `tools/check-install.ps1` |
+| The class, DLL or package name of the Windows 11 entry | `shell-menu/src/lib.rs` and `shell-menu/packaging/AppxManifest.template.xml` (a test compares them), `shell-verb/src/package.rs`, `tools/check-install.ps1` |
 | A choice list of the engine (`info`) | `Choices` in `app/PlancheContact.Core/Profile.cs` (a test compares them) |
 | An engine command or event | `app/PlancheContact.Core/Engine/` and `PROTOCOL_VERSION` if a shape changes |
 | `locales/*.py` | Nothing here: take the Linux files as they are |

@@ -12,6 +12,7 @@
 pub mod extensions;
 pub mod labels;
 pub mod launch;
+pub mod package;
 pub mod plan;
 
 #[cfg(windows)]

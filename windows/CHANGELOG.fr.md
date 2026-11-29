@@ -31,7 +31,9 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   redémarre une fois à l'installation. L'entrée est gérée par une DLL dans un
   substitut COM (`dllhost.exe`), jamais dans `explorer.exe`. Sous Windows 10,
   ou si le paquet ne peut pas être enregistré, l'entrée classique reste
-  (« Afficher plus d'options » sous Windows 11).
+  (« Afficher plus d'options » sous Windows 11). L'entrée se cache dans
+  « Afficher plus d'options », où Windows la liste aussi, pour n'apparaître
+  qu'une fois. L'installeur ne lance plus aucun script PowerShell.
 - L'onglet Génération a l'agencement de la fenêtre Linux : libellés à gauche
   des champs, mêmes rangées, et une fenêtre qui s'ouvre à la hauteur de son
   contenu au lieu de devoir défiler ; contrôles compacts et espacements

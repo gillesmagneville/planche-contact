@@ -30,7 +30,7 @@ pub const CLSID: u128 = 0x5E3D6C2A_9B41_4F7E_A0C8_3F2B7D91C4E6;
 pub const DLL_NAME: &str = "planche_contact_menu.dll";
 
 /// Name of the sparse package (its `Identity Name`).
-pub const PACKAGE_NAME: &str = "PlancheContact.ExplorerMenu";
+pub const PACKAGE_NAME: &str = planche_contact_verb::package::PACKAGE_NAME;
 
 /// The class identifier in its manifest form: `{XXXXXXXX-XXXX-...}`.
 pub fn clsid_braced() -> String {

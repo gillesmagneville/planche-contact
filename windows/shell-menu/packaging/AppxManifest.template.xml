@@ -6,7 +6,7 @@
   entry "Open in Planche-Contact". It holds only this manifest and its logos:
   the files (planche_contact_menu.dll, PlancheContact.exe) stay in the
   installation folder, given at registration by
-  Add-AppxPackage -ExternalLocation (installer/menu-package.ps1).
+  planche-contact-verb.exe --register-package (shell-verb/src/package.rs).
 
   tools/build-menu-package.ps1 replaces @VERSION@ and @PUBLISHER@. The class
   identifier is CLSID of shell-menu/src/lib.rs (a test compares them).

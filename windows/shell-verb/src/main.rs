@@ -7,6 +7,13 @@
 //!   planche-contact-verb.exe -Embedding     started by COM: serve one command
 //!   planche-contact-verb.exe --register     add the menu entries (current user)
 //!   planche-contact-verb.exe --unregister   remove them
+//!   planche-contact-verb.exe --register-package [--restart-explorer]
+//!       Windows 11: register the package of the first-level entry (exit
+//!       code 0), after trusting its certificate as administrator; 2: not
+//!       applicable (Windows 10, no package); 1: failed or refused
+//!   planche-contact-verb.exe --unregister-package   remove that package
+//!   planche-contact-verb.exe --trust-certificate    started as administrator
+//!       by --register-package
 //!   planche-contact-verb.exe PATH...        open the application on these paths
 //!
 //! The program has no window and no console; failures are appended to
@@ -16,6 +23,7 @@
 
 #[cfg(windows)]
 fn run() -> i32 {
+    use planche_contact_verb::package::{self, Registration};
     use planche_contact_verb::{com, labels, launch, log, registry};
     use windows::Win32::Globalization::GetUserDefaultUILanguage;
 
@@ -29,10 +37,27 @@ fn run() -> i32 {
             registry::register(labels::menu_label(language)).map_err(|e| e.to_string())
         }
         Some("--unregister") => registry::unregister().map_err(|e| e.to_string()),
+        Some("--register-package") => match package::register() {
+            Ok(Registration::NotApplicable) => return 2,
+            Ok(Registration::Registered) => {
+                if args.iter().any(|a| a.eq_ignore_ascii_case("--restart-explorer")) {
+                    if let Err(e) = package::restart_explorer() {
+                        log(&format!("--register-package: {e}"));
+                    }
+                }
+                Ok(())
+            }
+            Err(e) => Err(e),
+        },
+        Some("--unregister-package") => package::unregister(),
+        Some("--trust-certificate") => package::trust_certificate(),
         Some(_) => launch::launch_app(&args)
             .map(|_| ())
             .map_err(|e| e.to_string()),
-        None => Err("no argument (expected -Embedding, --register, --unregister or paths)".into()),
+        None => Err(
+            "no argument (expected -Embedding, --register, --unregister, --register-package, --unregister-package or paths)"
+                .into(),
+        ),
     };
     match outcome {
         Ok(()) => 0,
