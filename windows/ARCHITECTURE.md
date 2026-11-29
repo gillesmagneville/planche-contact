@@ -156,9 +156,10 @@ package. `shell-menu/` is that entry:
   the machine.
 * `planche-contact-verb.exe --register-package` (`shell-verb/src/package.rs`)
   registers the package, `--unregister-package` removes it. Before
-  registering, it puts the certificate among the machine's trusted people,
-  in a copy of itself started as administrator (one request, once per
-  version); if the request is refused, the classic entry is used. No
+  registering, the installer has it put the certificate among the machine's
+  trusted people (`--trust-certificate`, started as administrator from the
+  installer's window, so that the request of Windows shows in front: one
+  request, once per version); if the request is refused, the classic entry is used. No
   PowerShell script at installation: antivirus programs take a hidden
   script that trusts a certificate for the habits of malware.
 * Windows also lists a packaged entry under "Show more options": the DLL

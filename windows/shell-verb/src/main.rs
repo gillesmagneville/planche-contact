@@ -9,11 +9,13 @@
 //!   planche-contact-verb.exe --unregister   remove them
 //!   planche-contact-verb.exe --register-package [--restart-explorer]
 //!       Windows 11: register the package of the first-level entry (exit
-//!       code 0), after trusting its certificate as administrator; 2: not
-//!       applicable (Windows 10, no package); 1: failed or refused
+//!       code 0), whose certificate must be trusted; 2: not applicable
+//!       (Windows 10, no package); 1: failed
 //!   planche-contact-verb.exe --unregister-package   remove that package
-//!   planche-contact-verb.exe --trust-certificate    started as administrator
-//!       by --register-package
+//!   planche-contact-verb.exe --certificate-trusted  whether the certificate
+//!       of the package is trusted: 0 yes, 3 no, 2 not applicable, 1 failed
+//!   planche-contact-verb.exe --trust-certificate    trust it (run by the
+//!       installer as administrator)
 //!   planche-contact-verb.exe PATH...        open the application on these paths
 //!
 //! The program has no window and no console; failures are appended to
@@ -50,6 +52,12 @@ fn run() -> i32 {
             Err(e) => Err(e),
         },
         Some("--unregister-package") => package::unregister(),
+        Some("--certificate-trusted") => match package::certificate_trusted() {
+            Ok(Some(true)) => return 0,
+            Ok(Some(false)) => return 3,
+            Ok(None) => return 2,
+            Err(e) => Err(e),
+        },
         Some("--trust-certificate") => package::trust_certificate(),
         Some(_) => launch::launch_app(&args)
             .map(|_| ())

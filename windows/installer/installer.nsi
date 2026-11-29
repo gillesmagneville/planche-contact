@@ -260,6 +260,13 @@ Section "Install"
     ${If} ${Silent}
         StrCpy $1 ""
     ${EndIf}
+    ; The package is signed by a certificate that Windows must trust, which
+    ; takes administrator rights: asked here, from the installer's window,
+    ; so that the request of Windows shows in front (3: not trusted yet).
+    ExecWait '"$INSTDIR\${VERB_EXE}" --certificate-trusted' $3
+    ${If} $3 == 3
+        ExecShellWait "runas" "$INSTDIR\${VERB_EXE}" "--trust-certificate" SW_HIDE
+    ${EndIf}
     ExecWait '"$INSTDIR\${VERB_EXE}" --register-package$1' $2
     ${If} $2 != 0
         ExecWait '"$INSTDIR\${VERB_EXE}" --register' $0

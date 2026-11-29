@@ -7,7 +7,8 @@
 //! Windows refuses a menu handler in an unsigned package (0x80073D2B), and
 //! accepts a self-signed one only once its certificate is among the trusted
 //! people of the machine: `trust_certificate` puts it there, in a copy of
-//! this program started as administrator (one request, once per version).
+//! this program that the installer starts as administrator (one request,
+//! once per version).
 //! The private key of that certificate was thrown away when the package was
 //! built (`tools/build-menu-package.ps1`), so trusting it lets in this
 //! package and nothing else. The certificate stays after uninstallation
@@ -58,7 +59,7 @@ pub fn file_uri(path: &str) -> String {
 }
 
 #[cfg(windows)]
-pub use windows_impl::{register, restart_explorer, trust_certificate, unregister};
+pub use windows_impl::{certificate_trusted, register, restart_explorer, trust_certificate, unregister};
 
 #[cfg(windows)]
 mod windows_impl {
@@ -68,7 +69,7 @@ mod windows_impl {
     use windows::core::{HSTRING, PCWSTR, PWSTR};
     use windows::Foundation::Uri;
     use windows::Management::Deployment::{AddPackageOptions, PackageManager};
-    use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, ERROR_SUCCESS, WAIT_OBJECT_0};
+    use windows::Win32::Foundation::ERROR_SUCCESS;
     use windows::Win32::Security::Cryptography::{
         CertAddCertificateContextToStore, CertCloseStore, CertCreateCertificateContext,
         CertDeleteCertificateFromStore, CertDuplicateCertificateContext,
@@ -83,9 +84,6 @@ mod windows_impl {
         RmStartSession, CCH_RM_SESSION_KEY,
     };
     use windows::Win32::System::SystemInformation::GetWindowsDirectoryW;
-    use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE};
-    use windows::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
-    use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
     use crate::launch::install_dir;
 
@@ -198,9 +196,30 @@ mod windows_impl {
         Ok(found)
     }
 
+    /// Whether the package applies here: Windows 11, and an installation
+    /// that holds the package and its certificate.
+    fn applicable(dir: &Path) -> bool {
+        windows_build() >= FIRST_WINDOWS_11_BUILD
+            && dir.join(PACKAGE_FILE).exists()
+            && dir.join(CERTIFICATE_FILE).exists()
+    }
+
+    /// Whether the certificate of the package is already trusted; `None`
+    /// when the package does not apply. The installer asks for administrator
+    /// rights, and runs `--trust-certificate` with them, when it is not: a
+    /// request from the installer's own window shows in front, whereas one
+    /// from this program, which has no window, could stay hidden behind it.
+    pub fn certificate_trusted() -> Result<Option<bool>, Error> {
+        let dir = install_dir().map_err(|e| e.to_string())?;
+        if !applicable(&dir) {
+            return Ok(None);
+        }
+        is_trusted(&certificate_bytes(&dir)?).map(Some)
+    }
+
     /// Puts the certificate of the package among the trusted people of the
     /// machine, and takes out those of earlier versions. Needs administrator
-    /// rights: run by `register` in an elevated copy of this program.
+    /// rights: run by the installer as administrator.
     pub fn trust_certificate() -> Result<(), Error> {
         let dir = install_dir().map_err(|e| e.to_string())?;
         let certificate = certificate_bytes(&dir)?;
@@ -241,43 +260,6 @@ mod windows_impl {
         }
     }
 
-    /// Runs `--trust-certificate` in a copy of this program started as
-    /// administrator: Windows asks the user.
-    fn trust_certificate_as_administrator() -> Result<(), Error> {
-        let exe = HSTRING::from(std::env::current_exe().map_err(|e| e.to_string())?.as_os_str());
-        let verb = HSTRING::from("runas");
-        let parameters = HSTRING::from("--trust-certificate");
-        let mut info = SHELLEXECUTEINFOW {
-            cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
-            fMask: SEE_MASK_NOCLOSEPROCESS,
-            lpVerb: PCWSTR(verb.as_ptr()),
-            lpFile: PCWSTR(exe.as_ptr()),
-            lpParameters: PCWSTR(parameters.as_ptr()),
-            nShow: SW_HIDE.0,
-            ..Default::default()
-        };
-        // SAFETY: the strings outlive the call; the process handle is closed below.
-        unsafe {
-            if let Err(e) = ShellExecuteExW(&mut info) {
-                return Err(if e.code() == ERROR_CANCELLED.to_hresult() {
-                    "the administrator rights were refused".to_string()
-                } else {
-                    format!("cannot start as administrator: {e}")
-                });
-            }
-            let mut code = 1u32;
-            let waited = WaitForSingleObject(info.hProcess, INFINITE);
-            let read = GetExitCodeProcess(info.hProcess, &mut code);
-            let _ = CloseHandle(info.hProcess);
-            if waited != WAIT_OBJECT_0 || read.is_err() || code != 0 {
-                return Err(format!(
-                    "trusting the certificate of the menu package failed ({code})"
-                ));
-            }
-        }
-        Ok(())
-    }
-
     /// Full names of the registered versions of the package, for this user.
     fn registered(manager: &PackageManager) -> Result<Vec<HSTRING>, Error> {
         let mut names = Vec::new();
@@ -315,10 +297,7 @@ mod windows_impl {
     pub fn register() -> Result<Registration, Error> {
         let dir: PathBuf = install_dir().map_err(|e| e.to_string())?;
         let package = dir.join(PACKAGE_FILE);
-        if windows_build() < FIRST_WINDOWS_11_BUILD
-            || !package.exists()
-            || !dir.join(CERTIFICATE_FILE).exists()
-        {
+        if !applicable(&dir) {
             return Ok(Registration::NotApplicable);
         }
 
@@ -328,7 +307,7 @@ mod windows_impl {
         remove_all(&manager)?;
 
         if !is_trusted(&certificate_bytes(&dir)?)? {
-            trust_certificate_as_administrator()?;
+            return Err("the certificate of the menu package is not trusted".into());
         }
 
         let options = AddPackageOptions::new().map_err(|e| e.to_string())?;

@@ -160,9 +160,10 @@ déclarées par un paquet. `shell-menu/` est cette entrée :
   de la machine.
 * `planche-contact-verb.exe --register-package` (`shell-verb/src/package.rs`)
   enregistre le paquet, `--unregister-package` le retire. Avant
-  l'enregistrement, il place le certificat parmi les personnes de confiance
-  de la machine, dans une copie de lui-même lancée en administrateur (une
-  demande, une fois par version) ; si elle est refusée, l'entrée classique
+  l'enregistrement, l'installeur lui fait placer le certificat parmi les
+  personnes de confiance de la machine (`--trust-certificate`, lancé en
+  administrateur depuis la fenêtre de l'installeur, pour que la demande de
+  Windows s'affiche au premier plan : une demande, une fois par version) ; si elle est refusée, l'entrée classique
   est utilisée. Aucun script PowerShell à l'installation : les antivirus
   prennent un script caché qui fait confiance à un certificat pour les
   habitudes d'un logiciel malveillant.
