@@ -102,6 +102,11 @@ mod tests {
             manifest.contains(&format!("Name=\"{PACKAGE_NAME}\"")),
             "the manifest does not name {PACKAGE_NAME}"
         );
+        // makeappx refuses a comment that holds a double hyphen.
+        for comment in manifest.split("<!--").skip(1) {
+            let body = comment.split("-->").next().unwrap_or_default();
+            assert!(!body.contains("--"), "a comment of the manifest holds \"--\"");
+        }
         let clsid = clsid_braced();
         let bare = &clsid[1..clsid.len() - 1];
         assert_eq!(
