@@ -31,4 +31,29 @@ french="$(section "$VERSION" "$ROOT/CHANGELOG.fr.md")"
 [ -n "$english" ] || { echo "error: no section for v$VERSION in CHANGELOG.md" >&2; exit 1; }
 [ -n "$french" ] || { echo "error: no section for v$VERSION in CHANGELOG.fr.md" >&2; exit 1; }
 
-printf '%s\n\n---\n\n## 🇫🇷 Français\n\n%s\n' "$english" "$french"
+# The installer is not signed with a certificate that Windows recognises:
+# say what Windows shows, and how to check the file.
+install_en="### Installing
+
+Windows does not know this installer yet: SmartScreen shows a blue
+\"Windows protected your PC\" screen. Click **More info**, then **Run
+anyway**. On Windows 11, the installer then asks once for administrator
+permission, so that \"Open in Planche-Contact\" is on the first level of the
+File Explorer menu.
+
+To check the file, compare its SHA-256 with the \`.sha256\` file of this
+release: \`Get-FileHash planche-contact-$VERSION-setup.exe\` in PowerShell."
+install_fr="### Installation
+
+Windows ne connaît pas encore cet installeur : SmartScreen affiche un écran
+bleu « Windows a protégé votre ordinateur ». Cliquez sur **Informations
+complémentaires**, puis sur **Exécuter quand même**. Sous Windows 11,
+l'installeur demande ensuite une fois l'autorisation d'administrateur, pour
+que « Ouvrir dans Planche-Contact » soit au premier niveau du menu de
+l'Explorateur.
+
+Pour vérifier le fichier, comparez son SHA-256 au fichier \`.sha256\` de
+cette version : \`Get-FileHash planche-contact-$VERSION-setup.exe\` dans
+PowerShell."
+
+printf '%s\n\n%s\n\n---\n\n## 🇫🇷 Français\n\n%s\n\n%s\n' "$english" "$install_en" "$french" "$install_fr"

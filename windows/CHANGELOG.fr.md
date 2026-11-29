@@ -16,6 +16,8 @@ sur GitHub en sont tirées (voir « Publier une version » dans
 
 ## [Non publié]
 
+## 2026-11-29 — v5.3.1
+
 ### Corrigé
 
 - La fenêtre suit la langue de Windows par défaut : le format régional

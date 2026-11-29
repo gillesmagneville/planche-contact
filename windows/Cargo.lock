@@ -447,7 +447,7 @@ checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
 name = "planche-contact-engine"
-version = "5.3.0"
+version = "5.3.1"
 dependencies = [
  "ab_glyph",
  "base64",
@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "planche-contact-verb"
-version = "5.3.0"
+version = "5.3.1"
 dependencies = [
  "windows",
  "windows-core",

@@ -15,6 +15,8 @@ GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+## 2026-11-29 — v5.3.1
+
 ### Fixed
 
 - The window follows the language of Windows by default: the regional
