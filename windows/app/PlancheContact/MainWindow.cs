@@ -435,7 +435,10 @@ public sealed partial class MainWindow : Window
         var chromeWidth = AppWindow.Size.Width - AppWindow.ClientSize.Width;
         var chromeHeight = AppWindow.Size.Height - AppWindow.ClientSize.Height;
         var width = Math.Min((int)Math.Ceiling(root.DesiredSize.Width * scale) + chromeWidth, area.Width);
-        var height = Math.Min((int)Math.Ceiling(root.DesiredSize.Height * scale) + chromeHeight, area.Height);
+        // Room for what shows only later: the row of a selection from the
+        // menu, the status of the thumbnails, a longer status line.
+        var later = _selectionRow.Visibility == Visibility.Visible ? 24 : 64;
+        var height = Math.Min((int)Math.Ceiling((root.DesiredSize.Height + later) * scale) + chromeHeight, area.Height);
         AppWindow.Resize(new SizeInt32(width, height));
         AppWindow.Move(new PointInt32(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2));
         root.InvalidateMeasure();
