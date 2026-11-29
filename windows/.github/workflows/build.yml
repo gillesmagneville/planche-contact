@@ -211,6 +211,22 @@ jobs:
           name: installer
           path: dist
 
+      # Browsers ask the antivirus of Windows about a downloaded file: what
+      # Microsoft Defender says of the installer, with up-to-date signatures.
+      - name: Scan the installer with Microsoft Defender
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist\planche-contact-*-setup.exe | Select-Object -First 1
+          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          & $mp -Scan -ScanType 3 -File $installer.FullName -DisableRemediation
+          $result = $LASTEXITCODE
+          Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List ThreatID, Resources, InitialDetectionTime
+          Get-MpThreat -ErrorAction SilentlyContinue | Format-List ThreatName, SeverityID, CategoryID
+          if ($result -ne 0) { Write-Host "::warning::Microsoft Defender reports the installer ($result)"; exit 1 }
+          Write-Host 'ok: Microsoft Defender finds nothing in the installer'
+
       - name: Install, check, uninstall
         shell: pwsh
         run: |
