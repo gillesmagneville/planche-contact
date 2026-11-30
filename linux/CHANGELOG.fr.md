@@ -11,6 +11,7 @@ Le projet suit autant que possible les recommandations de **Keep a Changelog** e
 ### Modifié
 
 - Le dépôt est renommé **`planche-contact-linux`** : tous les liens (README, manuels, politique de sécurité, paquet `.deb`, métadonnées AppStream, onglet « À propos ») pointent vers `github.com/gillesmagneville/planche-contact-linux`. L'ancienne adresse continue de rediriger.
+- **La désinstallation du paquet `.deb` retire aussitôt l'entrée « Ouvrir dans Planche-Contact » de Nautilus.** Nautilus garde l'extension qu'il a chargée jusqu'à son redémarrage : l'entrée restait donc dans le menu, sans rien faire, jusqu'à la session suivante. Le script `postrm` redémarre maintenant Nautilus quand le paquet est supprimé ou purgé (pas lors d'une mise à jour), comme le fait `postinst` à l'installation, et l'indique dans la langue du système. Le désinstalleur de la version Windows fait de même pour sa propre entrée. Nouveaux tests : `tests/test_debian_postrm.py`.
 
 ### Retiré
 

@@ -11,6 +11,7 @@ The project follows the recommendations of **Keep a Changelog** and **Semantic V
 ### Changed
 
 - The repository is renamed **`planche-contact-linux`**: every link (READMEs, manuals, security policy, `.deb` package, AppStream metadata, "About" tab) points to `github.com/gillesmagneville/planche-contact-linux`. The old address keeps redirecting.
+- **Uninstalling the `.deb` package removes the "Open in Planche-Contact" entry from Nautilus at once.** Nautilus keeps the extension it has loaded until it restarts, so the entry used to stay in the menu, doing nothing, until the next login. The `postrm` script now restarts Nautilus when the package is removed or purged (not on an upgrade), as the `postinst` does at installation, and says so in the language of the system. The uninstaller of the Windows version does the same for its own entry. New tests: `tests/test_debian_postrm.py`.
 
 ### Removed
 

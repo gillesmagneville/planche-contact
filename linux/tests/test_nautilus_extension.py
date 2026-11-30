@@ -179,3 +179,16 @@ def test_nothing_is_started_for_an_empty_selection(extension, monkeypatch):
     extension._launch_gui([])
     assert started == []
     assert os.path.isfile(EXTENSION_PATH)
+
+
+# ============== messages of the package scripts quote the entry ==============
+
+
+@pytest.mark.parametrize("script", ["postinst", "postrm"])
+def test_package_scripts_quote_the_entry_as_it_appears(extension, script):
+    """`postinst` (installation) and `postrm` (removal) tell the user that
+    Nautilus was restarted, naming the entry in the four languages: they must
+    be the labels the extension really shows."""
+    text = (REPO / "debian" / script).read_text(encoding="utf-8")
+    for language, (label, _tip) in extension._TEXTS.items():
+        assert label in text, f"debian/{script} does not quote the {language} label {label!r}"

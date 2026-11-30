@@ -206,7 +206,7 @@ planche-contact-linux/
 ├── debian/                         # Empaquetage Linux (.deb) uniquement
 │   ├── control, compat, copyright, rules
 │   ├── postinst                    # Vérifie l'environnement Python embarqué à l'installation
-│   └── postrm
+│   └── postrm                      # Cache d'icônes ; redémarre Nautilus à la suppression du paquet
 │
 **Note** : `docs/screenshots/` n'existe plus depuis longtemps (retiré du
 dépôt), il ne faut plus le mentionner comme faisant partie de
@@ -588,6 +588,7 @@ en cause sans en connaître la raison) :
 | Aperçu RAW : miniature embarquée préférée au dématriçage complet | Le dématriçage complet est lent ; l'aperçu JPEG intégré par l'appareil photo suffit pour vignettes/aperçus |
 | Police embarquée avec le projet (`portfolio/fonts/`) | Dépendre d'un chemin système deviné (ex: `/usr/share/fonts/...`) pouvait échouer silencieusement et retomber sur la police minuscule de Pillow |
 | Menu contextuel (Nautilus) : l'entrée ne fait que transmettre les chemins sélectionnés à l'interface graphique, par un fichier de liste UTF-8 temporaire (`--paths-from`), et ne génère jamais rien elle-même | Une ligne de commande a une longueur limitée ; rien de lourd ne doit tourner dans Nautilus (un plantage l'emporterait). L'application supprime le fichier de liste une fois lu, seulement s'il se nomme `planche-contact-selection-*.txt` |
+| `debian/postrm` redémarre Nautilus seulement à `remove`/`purge`, et seulement si `python3-nautilus` est installé et Nautilus lancé | Nautilus garde une extension Python chargée jusqu'à son redémarrage : sans cela, l'entrée reste dans le menu après la désinstallation et ne fait rien. Pas à `upgrade` : le `postinst` de la nouvelle version redémarre Nautilus. `tests/test_debian_postrm.py` exécute le script face à des programmes factices |
 | Une sélection de photos s'exprime par `Config.only_files` (photos exactes, chemins POSIX relatifs au dossier d'entrée, le dossier n'est pas parcouru), pas par un filtre « include » de plus | `include_dirs`, fondé sur les dossiers, ne sait choisir que des dossiers entiers ; trois photos choisies dans un dossier de trois cents demandent une liste exacte. `--files-from FICHIER` l'expose en ligne de commande |
 | La liste des formats de photo existe en 2 endroits : `portfolio/scanner.py` (référence) et `nautilus-extension/` | L'extension ne peut pas importer l'application ; `tests/test_nautilus_extension.py` échoue si les deux listes divergent |
 | Fenêtre principale : taille naturelle minimale, pas de taille forcée | Demande explicite : s'ouvrir aussi petite que possible tout en restant redimensionnable |
