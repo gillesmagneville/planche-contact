@@ -45,6 +45,13 @@ LOG_MIN_HEIGHT_PX = 120
 # form's height ceiling from the screen's height limit.
 MAIN_WINDOW_RESERVED_PX = 330
 
+# Vertical space between two rows of the main window's form. The form is kept
+# short so that, on a usual screen, the window needs no scrolling at all: see
+# the comment above the preview (status and page buttons on ONE row) and the
+# one above the output options (ONE row for the formats, the gallery's page
+# size and the originals).
+FORM_ROW_SPACING_PX = 8
+
 
 def glib_idle_add(function, *args):
     """Wrapper around GLib.idle_add(), tolerant of two possible calling
@@ -511,7 +518,7 @@ class PlancheContactGTK(Gtk.Application):
         #   to go off-screen when the window was too tall).
         # The small margins (4 px) around the form prevent the scrolling area
         # from clipping the focus halo of the fields on the border.
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=FORM_ROW_SPACING_PX)
         box.set_margin_top(4)
         box.set_margin_bottom(4)
         box.set_margin_start(4)
@@ -578,10 +585,18 @@ class PlancheContactGTK(Gtk.Application):
         # thumbnails for a folder choice: an application-generated preview is
         # therefore displayed here, paginated to stay smooth even on a folder
         # containing hundreds of photos).
+        # The status ("Photos 1-10 of 14") and the page buttons share ONE row
+        # (the buttons are added to it further down), to keep the window short.
         self.input_preview_status = Gtk.Label(label="")
         self.input_preview_status.set_xalign(0)
+        self.input_preview_status.set_hexpand(True)
+        # A long message wraps rather than widening the window.
+        self.input_preview_status.set_wrap(True)
+        self.input_preview_status.set_max_width_chars(48)
         self.input_preview_status.add_css_class("dim-label")
-        box.append(self.input_preview_status)
+        preview_head = Gtk.Box(spacing=10)
+        preview_head.append(self.input_preview_status)
+        box.append(preview_head)
 
         self.input_preview_flow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.input_preview_flow.set_margin_top(2)
@@ -600,8 +615,7 @@ class PlancheContactGTK(Gtk.Application):
         box.append(preview_scroll)
 
         preview_nav = Gtk.Box(spacing=6)
-        preview_nav.set_halign(Gtk.Align.CENTER)
-        preview_nav.set_margin_top(2)
+        preview_nav.set_halign(Gtk.Align.END)
         self.preview_prev_btn = Gtk.Button(label=_("preview.prev"))
         self.preview_prev_btn.set_sensitive(False)
         self.preview_pages_box = Gtk.Box(spacing=4)
@@ -616,7 +630,7 @@ class PlancheContactGTK(Gtk.Application):
         preview_nav.append(self.preview_prev_btn)
         preview_nav.append(self.preview_pages_box)
         preview_nav.append(self.preview_next_btn)
-        box.append(preview_nav)
+        preview_head.append(preview_nav)
 
         self.input_preview = FolderPreviewController(
             self.input_preview_status, self.input_preview_flow,
@@ -738,28 +752,35 @@ class PlancheContactGTK(Gtk.Application):
         self.html_check.set_active(True)
         self.csv_check.set_active(True)
 
-        grid.attach(self.pdf_check, 0, 3, 2, 1)
-        grid.attach(self.html_check, 0, 4, 2, 1)
-        grid.attach(self.csv_check, 0, 5, 2, 1)
+        # What is produced: ONE row for the three formats, the gallery's page
+        # size and the originals (they used to take three rows), to keep the
+        # window short enough to need no scrolling.
+        outputs_box = Gtk.Box(spacing=10)
+        outputs_box.append(self.pdf_check)
+        outputs_box.append(self.html_check)
+        outputs_box.append(self.csv_check)
+        grid.attach(outputs_box, 0, 3, 8, 1)
 
-        # Number of images per page of the HTML gallery: on the same row as
-        # the corresponding checkbox (see portfolio/htmlgallery.py,
+        # Number of images per page of the HTML gallery: next to the
+        # corresponding checkbox (see portfolio/htmlgallery.py,
         # HTMLGalleryGenerator.images_per_page, default 48).
         html_per_page_label = Gtk.Label(label=_("gen.images_per_page"))
         html_per_page_label.set_margin_start(20)
-        grid.attach(html_per_page_label, 2, 4, 1, 1)
+        outputs_box.append(html_per_page_label)
         self.html_per_page_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 12, 64, 4)
         self.html_per_page_scale.set_value(48)
         self.html_per_page_scale.set_digits(0)
         self.html_per_page_scale.set_draw_value(True)
         self.html_per_page_scale.set_value_pos(Gtk.PositionType.RIGHT)
         self.html_per_page_scale.set_hexpand(False)
-        self.html_per_page_scale.set_size_request(220, -1)
+        # Not wider than needed: this slider shares its row with the three formats and the
+        # originals, and must not make the window wider.
+        self.html_per_page_scale.set_size_request(150, -1)
         # GtkScale does not natively snap mouse dragging to the step given to
         # new_with_range (the latter only governs keyboard/wheel): we therefore
         # round manually to the nearest multiple of 4.
         self.html_per_page_scale.connect("value-changed", self._snap_html_per_page)
-        grid.attach(self.html_per_page_scale, 3, 4, 3, 1)
+        outputs_box.append(self.html_per_page_scale)
 
         # Full-size originals attached to the HTML gallery (the viewer's
         # download button): on this same row, to the right of the slider, so as
@@ -769,7 +790,7 @@ class PlancheContactGTK(Gtk.Application):
         self.html_originals_check = Gtk.CheckButton(label=_("gen.html_originals"))
         self.html_originals_check.set_margin_start(20)
         self.html_originals_check.set_tooltip_text(_("gen.html_originals_tooltip"))
-        grid.attach(self.html_originals_check, 6, 4, 2, 1)
+        outputs_box.append(self.html_originals_check)
         self.html_check.connect(
             "toggled", lambda check: self.html_originals_check.set_sensitive(check.get_active())
         )
