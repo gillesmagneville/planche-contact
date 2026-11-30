@@ -338,16 +338,21 @@ def default_profile() -> Profile:
 def interface_default_profile() -> Profile:
     """Profile that the GRAPHICAL INTERFACE presents at startup and on
     "Reset": that of default_profile() with, in addition, the file name under
-    each photo (the "File name" caption ticked).
+    each photo (the "File name" caption ticked) and the "System" theme (the
+    "Theme" menu of the main window opens on "System": the HTML gallery then
+    follows the browser of each visitor; the JPEG sheets and the PDF, static
+    images that cannot follow a theme, stay light).
 
     Deliberately distinct from default_profile(), which remains what the
-    command line applies without --profile (no caption: rendering strictly
-    identical to that of before the captions, which existing scripts depend
-    on) - the interface, for its part, always passes its profile to the CLI
-    as soon as it differs from default_profile() (see planche-contact-gtk.py)."""
+    command line applies without --profile (no caption, "light" theme:
+    rendering strictly identical to that of before the captions and the
+    themes, which existing scripts depend on) - the interface, for its part,
+    always passes its profile to the CLI as soon as it differs from
+    default_profile() (see planche-contact-gtk.py)."""
     return Profile(
         layout=LayoutSettings(caption_position="below"),
         captions=CaptionSettings(fields=["filename"]),
+        theme=ThemeSettings(mode="system"),
     )
 
 

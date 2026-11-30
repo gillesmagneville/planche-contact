@@ -10,6 +10,7 @@ The project follows the recommendations of **Keep a Changelog** and **Semantic V
 
 ### Changed
 
+- **The "Theme" menu of the window now opens on "System"** (it used to open on "Light"). The HTML gallery then follows the browser of each visitor, with the discreet ◐ button to switch by hand; the JPEG sheets and the PDF, which are static images, stay light, exactly as before. The "Reset" button of the window returns to "System" too. The command line is unchanged: without `--profile`, the theme stays "Light", and so does a profile file that has no theme. The four manuals are updated; the tests of `tests/test_interface_defaults.py` cover it.
 - The repository is renamed **`planche-contact-linux`**: every link (READMEs, manuals, security policy, `.deb` package, AppStream metadata, "About" tab) points to `github.com/gillesmagneville/planche-contact-linux`. The old address keeps redirecting.
 - **Uninstalling the `.deb` package removes the "Open in Planche-Contact" entry from Nautilus at once.** Nautilus keeps the extension it has loaded until it restarts, so the entry used to stay in the menu, doing nothing, until the next login. The `postrm` script now restarts Nautilus when the package is removed or purged (not on an upgrade), as the `postinst` does at installation, and says so in the language of the system. The uninstaller of the Windows version does the same for its own entry. New tests: `tests/test_debian_postrm.py`.
 
