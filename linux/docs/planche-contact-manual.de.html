@@ -68,7 +68,7 @@
     <li>ein <strong>CSV-Index</strong>, der jedes Foto mit seiner Nummer aufführt.</li>
 </ul>
 <div class="note">
-<strong>Unter Windows</strong> erscheint beim ersten Start des Installationsprogramms sehr wahrscheinlich ein blauer Bildschirm „Windows hat Ihren PC geschützt“ (SmartScreen). Das ist bei kleiner, nicht digital signierter Software normal — kein Hinweis auf Schadsoftware. Klicken Sie auf <strong>Weitere Informationen</strong> und dann auf <strong>Trotzdem ausführen</strong>, um fortzufahren.
+<strong>Windows:</strong> Die Windows-Version von Planche-Contact ist ein eigenständiges Projekt, <a href="https://github.com/gillesmagneville/planche-contact-windows">planche-contact-windows</a>, mit eigenem Installationsprogramm und eigenem Handbuch.
 </div>
 
 <h2>2. Unterstützte Fotoformate</h2>
@@ -184,12 +184,10 @@ Eine Sprachänderung wird erst nach einem Neustart der Anwendung wirksam. Die ge
 </div>
 
 <h3>3.9 Öffnen aus dem Dateimanager (Kontextmenü)</h3>
-<p>Planche-Contact fügt dem Rechtsklick-Menü des Dateimanagers den Eintrag <strong>„In Planche-Contact öffnen“</strong> hinzu. Er erscheint bei einem <strong>Ordner</strong> und bei einer <strong>Auswahl von Fotos</strong> (nur unterstützte Formate; Fotos und Ordner können gemischt werden), unter Linux auch auf dem Hintergrund eines geöffneten Ordners.</p>
+<p>Planche-Contact fügt dem Rechtsklick-Menü des Dateimanagers den Eintrag <strong>„In Planche-Contact öffnen“</strong> hinzu. Er erscheint bei einem <strong>Ordner</strong> und bei einer <strong>Auswahl von Fotos</strong> (nur unterstützte Formate; Fotos und Ordner können gemischt werden), auch auf dem Hintergrund eines geöffneten Ordners.</p>
 <table>
 <tr><th>System</th><th>So erhalten Sie den Eintrag</th></tr>
 <tr><td><strong>Linux (Dateien / Nautilus)</strong></td><td>Wird mit dem <code>.deb</code>-Paket installiert: eine Erweiterung in <code>/usr/share/nautilus-python/extensions/</code>, die das Paket <code>python3-nautilus</code> benötigt (vom Paket empfohlen; bei Bedarf mit <code>sudo apt install python3-nautilus</code> installieren). Die Installation startet Nautilus neu; andernfalls <code>nautilus -q</code> ausführen. Nicht in der AppImage enthalten.</td></tr>
-<tr><td><strong>Windows 11</strong></td><td>Auf der <strong>ersten Ebene</strong> des Menüs, mit dem Installationsprogramm (Komponente „Explorer-Kontextmenü“, standardmäßig angehakt). Bei der portablen Version <code>register-context-menu.cmd</code> im Programmordner ausführen. Lässt sich die erste Ebene nicht einrichten (Installation externer Apps deaktiviert, S-Modus ...), steht der Eintrag unter „Weitere Optionen anzeigen“.</td></tr>
-<tr><td><strong>Windows 10</strong></td><td>Dieselbe Komponente des Installationsprogramms; der Eintrag steht im gewohnten Rechtsklick-Menü.</td></tr>
 </table>
 <p>Das Fenster öffnet sich mit der getroffenen Auswahl:</p>
 <ul>
@@ -197,9 +195,9 @@ Eine Sprachänderung wird erst nach einem Neustart der Anwendung wirksam. Die ge
     <li>eine <strong>Auswahl von Fotos</strong> (oder mehrerer Ordner oder eine Mischung) wird so verarbeitet, wie sie ist: Quellordner ist der gemeinsame Ordner der ausgewählten Elemente, und verarbeitet werden nur die ausgewählten Fotos sowie die Fotos, die direkt in jedem ausgewählten Ordner liegen (nicht die ihrer Unterordner). Eine Zeile unter dem Quellordner zeigt die Anzahl der übernommenen Fotos; die Schaltfläche <strong>„Ganzen Ordner verwenden“</strong> verwirft die Auswahl und verarbeitet wieder alle Fotos des Quellordners. Solange eine Auswahl aktiv ist, sind die rekursive Suche und die Auswahl der Unterordner nicht verfügbar;</li>
     <li>der Zielordner ist der ausgewählte Ordner bzw. bei einer Fotoauswahl der Ordner, der sie enthält (wie gewohnt änderbar). Die Ergebnisse werden dort erstellt: Kontaktbögen in <code>planches/</code>, Galerie in <code>gallery/</code> sowie PDF, CSV und Protokoll daneben. Eine neue Erstellung ersetzt sie, ohne sie als Fotos zu zählen.</li>
 </ul>
-<p>Ist Planche-Contact unter Linux bereits geöffnet, ersetzt die Auswahl den Inhalt seines Fensters (läuft gerade eine Erstellung, wird sie ignoriert und eine Meldung ins Protokoll geschrieben). Unter Windows startet jedes Öffnen ein eigenes Fenster.</p>
+<p>Ist Planche-Contact bereits geöffnet, ersetzt die Auswahl den Inhalt seines Fensters (läuft gerade eine Erstellung, wird sie ignoriert und eine Meldung ins Protokoll geschrieben).</p>
 <div class="note">
-Die Auswahl wird dem Programm über eine temporäre Textdatei übergeben (<code>--paths-from</code>, siehe §4.1), sodass auch eine sehr große Auswahl kein Problem ist. Um den Eintrag unter Windows zu entfernen, nutzen Sie das Deinstallationsprogramm bzw. bei der portablen Version <code>unregister-context-menu.cmd</code>.
+Die Auswahl wird dem Programm über eine temporäre Textdatei übergeben (<code>--paths-from</code>, siehe §4.1), sodass auch eine sehr große Auswahl kein Problem ist. Um den Eintrag zu entfernen, deinstallieren Sie das <code>.deb</code>-Paket.
 </div>
 
 <h2>4. Kommandozeilen-Schnittstelle (CLI)</h2>

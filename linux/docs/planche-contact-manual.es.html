@@ -68,7 +68,7 @@
     <li>un <strong>índice CSV</strong> que lista cada foto con su número.</li>
 </ul>
 <div class="note">
-<strong>En Windows</strong>, la primera vez que ejecute el instalador, es muy probable que Windows muestre una pantalla azul «Windows ha protegido su PC» (SmartScreen). Esto es normal para un programa pequeño sin firma digital — no es un indicio de software malicioso. Haga clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todos modos</strong> para continuar.
+<strong>Windows:</strong> la versión de Windows de Planche-Contact es un proyecto aparte, <a href="https://github.com/gillesmagneville/planche-contact-windows">planche-contact-windows</a>, con su propio instalador y su propio manual.
 </div>
 
 <h2>2. Formatos de fotos admitidos</h2>
@@ -184,12 +184,10 @@ Un cambio de idioma solo tiene efecto tras reiniciar la aplicación. El idioma e
 </div>
 
 <h3>3.9 Apertura desde el gestor de archivos (menú contextual)</h3>
-<p>Planche-Contact añade una entrada <strong>«Abrir en Planche-Contact»</strong> al menú del clic derecho del gestor de archivos. Aparece sobre una <strong>carpeta</strong> y sobre una <strong>selección de fotos</strong> (solo los formatos admitidos; se pueden mezclar fotos y carpetas), y en Linux también sobre el fondo de una carpeta abierta.</p>
+<p>Planche-Contact añade una entrada <strong>«Abrir en Planche-Contact»</strong> al menú del clic derecho del gestor de archivos. Aparece sobre una <strong>carpeta</strong> y sobre una <strong>selección de fotos</strong> (solo los formatos admitidos; se pueden mezclar fotos y carpetas), y también sobre el fondo de una carpeta abierta.</p>
 <table>
 <tr><th>Sistema</th><th>Cómo obtener la entrada</th></tr>
 <tr><td><strong>Linux (Archivos / Nautilus)</strong></td><td>Se instala con el paquete <code>.deb</code>: una extensión situada en <code>/usr/share/nautilus-python/extensions/</code>, que necesita el paquete <code>python3-nautilus</code> (recomendado por el paquete; instálelo con <code>sudo apt install python3-nautilus</code> si falta). La instalación reinicia Nautilus; si no, ejecute <code>nautilus -q</code>. No está en la AppImage.</td></tr>
-<tr><td><strong>Windows 11</strong></td><td>En el <strong>primer nivel</strong> del menú, con el instalador (componente «Menú contextual del Explorador», marcado por defecto). En la versión portátil, ejecute <code>register-context-menu.cmd</code>, en la carpeta del programa. Si no se puede establecer el primer nivel (instalación de aplicaciones externas desactivada, modo S...), la entrada se coloca en «Mostrar más opciones».</td></tr>
-<tr><td><strong>Windows 10</strong></td><td>El mismo componente del instalador; la entrada está en el menú habitual del clic derecho.</td></tr>
 </table>
 <p>La ventana se abre con lo que se ha seleccionado:</p>
 <ul>
@@ -197,9 +195,9 @@ Un cambio de idioma solo tiene efecto tras reiniciar la aplicación. El idioma e
     <li>una <strong>selección de fotos</strong> (o de varias carpetas, o una mezcla) se procesa tal cual: la carpeta de entrada es la carpeta común a los elementos seleccionados y solo se procesan las fotos seleccionadas, más las fotos situadas directamente en cada carpeta seleccionada (no las de sus subcarpetas). Una línea bajo la carpeta de entrada indica el número de fotos recibidas; el botón <strong>«Usar toda la carpeta»</strong> descarta la selección y vuelve a procesar todas las fotos de la carpeta de entrada. Mientras hay una selección activa, la búsqueda recursiva y la elección de subcarpetas no están disponibles;</li>
     <li>la carpeta de salida es la carpeta seleccionada o, para una selección de fotos, la carpeta que las contiene (modificable como de costumbre). Los resultados se crean allí: hojas en <code>planches/</code>, galería en <code>gallery/</code>, y el PDF, el CSV y el registro al lado. Una nueva generación los sustituye sin contarlos como fotos.</li>
 </ul>
-<p>En Linux, si Planche-Contact ya está abierto, la selección sustituye el contenido de su ventana (salvo que haya una generación en curso: entonces se ignora y se escribe un mensaje en el registro). En Windows, cada apertura inicia su propia ventana.</p>
+<p>Si Planche-Contact ya está abierto, la selección sustituye el contenido de su ventana (salvo que haya una generación en curso: entonces se ignora y se escribe un mensaje en el registro).</p>
 <div class="note">
-La selección se transmite al programa mediante un archivo de texto temporal (<code>--paths-from</code>, véase §4.1), de modo que una selección muy grande no plantea ningún problema. Para quitar la entrada en Windows, use el desinstalador, o <code>unregister-context-menu.cmd</code> en la versión portátil.
+La selección se transmite al programa mediante un archivo de texto temporal (<code>--paths-from</code>, véase §4.1), de modo que una selección muy grande no plantea ningún problema. Para quitar la entrada, desinstale el paquete <code>.deb</code>.
 </div>
 
 <h2>4. Interfaz de línea de comandos (CLI)</h2>

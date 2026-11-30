@@ -25,7 +25,7 @@
 
 ![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![Platform](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-orange)
-![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+[![Windows](https://img.shields.io/badge/Windows-planche--contact--windows-0078D6)](https://github.com/gillesmagneville/planche-contact-windows)
 ![GTK](https://img.shields.io/badge/GTK-4-3584E4)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB)
 ![Status](https://img.shields.io/badge/Status-Stable-success)
@@ -46,7 +46,7 @@ Générez des planches contact haute résolution, des documents PDF, des galerie
 
 **Dernière version stable : [v5.3.0](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.0)**
 
-Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Linux et Windows.
+Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Linux. **Windows** a son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
 ### Linux
 
@@ -83,25 +83,7 @@ Un seul fichier qui embarque Python, GTK 4 et toutes les bibliothèques nécessa
 
 ### Windows
 
-**Windows 10 / 11 — Installeur**
-
-[Télécharger `planche-contact_5.3.0_windows-setup.exe`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_windows-setup.exe)
-
-SHA-256 :
-
-```text
-47ee8ecb1e5e589d87ed0b4e0261f000c0d32886951d8e5e6a3964eeb1830536
-```
-
-**Windows — Version portable**
-
-[Télécharger `planche-contact_5.3.0_windows-portable.zip`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_windows-portable.zip)
-
-SHA-256 :
-
-```text
-00d7b32543e3f12e4358da8886d22049e3fe71880dab9cd86e9b028e7c342995
-```
+La version Windows est un projet séparé, avec son propre installeur : [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), [page des versions](https://github.com/gillesmagneville/planche-contact-windows/releases).
 
 Si vous voulez simplement utiliser Planche-Contact, **vous n'avez pas besoin de le compiler depuis les sources**.
 
@@ -187,7 +169,7 @@ Générez des index CSV contenant les informations des images, pour un traitemen
 
 ### Clic droit depuis votre gestionnaire de fichiers
 
-Faites un clic droit sur un dossier, ou sur une sélection de photos, et choisissez **Ouvrir dans Planche-Contact** : le programme s'ouvre avec ce dossier, ou avec ces seules photos. Disponible dans Nautilus (Linux, paquet `.deb`) et dans l'Explorateur de Windows (installeur, premier niveau du menu de Windows 11).
+Faites un clic droit sur un dossier, ou sur une sélection de photos, et choisissez **Ouvrir dans Planche-Contact** : le programme s'ouvre avec ce dossier, ou avec ces seules photos. Disponible dans Nautilus (Linux, paquet `.deb`). La version Windows a sa propre entrée dans le menu de l'Explorateur de fichiers : voir [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
 ### Interface en ligne de commande
 
@@ -195,7 +177,7 @@ Utilisez Planche-Contact depuis des scripts ou des flux de travail automatisés 
 
 ### Linux et Windows
 
-La même application est disponible sous Linux et sous Windows.
+Ce dépôt est la version Linux. La version Windows, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), est un projet séparé qui fait les mêmes planches à partir des mêmes réglages.
 
 ---
 
@@ -345,6 +327,8 @@ Planche-Contact est donc particulièrement utile lorsque vous voulez simplement 
 
 # Nouveautés
 
+La **version Windows** a maintenant son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) : ce dépôt ne contient plus l'empaquetage Windows (voir le [CHANGELOG](CHANGELOG.fr.md)).
+
 La version **5.3.0** ajoute une entrée **Ouvrir dans Planche-Contact** au menu du clic droit du gestionnaire de fichiers : sur un dossier, ou sur une sélection de photos, dans Nautilus (Linux, paquet `.deb`) et dans l'Explorateur de Windows (premier niveau du menu de Windows 11). Le programme s'ouvre avec ce dossier, ou avec ces seules photos, et les résultats sont générés dans le même dossier. La ligne de commande gagne `--files-from`, qui traite une liste de photos.
 
 La version **5.2.2** est une version de maintenance : le programme ne gagne aucune nouvelle fonctionnalité. L'installeur Windows parle maintenant les quatre langues du programme et propose ses raccourcis et une case « Lancer », les messages du journal et l'équivalent 24×36 des légendes suivent la langue du programme, les textes espagnols et allemands ont été relus, et la construction de l'AppImage est plus robuste.
@@ -456,41 +440,17 @@ Lancez l'application.
 
 # Version Windows
 
-Planche-Contact est disponible sous Windows 10/11 et partage exactement le
-même moteur (`portfolio/`) et la même interface GTK4 (`planche-contact-gtk.py`)
-que la version Linux — il n'y a pas de code source séparé à maintenir.
+La version Windows de Planche-Contact est un **projet séparé** :
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows). Elle est faite pour Windows 10 et 11 : un
+moteur écrit en Rust, une fenêtre native (WinUI 3), une entrée **Ouvrir dans
+Planche-Contact** dans le menu de l'Explorateur de fichiers, et un installeur
+pour l'utilisateur courant, qui ne demande aucun droit d'administrateur. Elle
+fait les mêmes planches contact, PDF, galeries HTML et index CSV à partir des
+mêmes réglages, avec les mêmes textes dans les quatre langues du programme.
+Téléchargez-la sur sa [page des versions](https://github.com/gillesmagneville/planche-contact-windows/releases).
 
-**État :** validé sur du matériel Windows réel, sans problème connu —
-version officielle. Les scripts de construction produisent à la fois un
-`.zip` portable et un installeur `.exe`.
-
-```powershell
-.\build-windows.ps1
-```
-
-Le script vérifie les prérequis (Python 64 bits, GTK4 via
-[gvsbuild](https://github.com/wingtk/gvsbuild), PyInstaller, NSIS) et
-propose d'installer automatiquement tout ce qui manque. Consultez
-[`windows/README.fr.md`](windows/README.fr.md) pour le détail complet, les
-prérequis et le dépannage.
-
-L'installeur propose aussi une entrée **Ouvrir dans Planche-Contact** pour le
-menu du clic droit de l'Explorateur de Windows (premier niveau du menu de
-Windows 11) ; la version portable dispose pour cela de
-`register-context-menu.cmd`. Son fonctionnement, ce qu'il faut pour la
-construire et ce qu'elle implique (un certificat auto-signé ajouté aux
-« Personnes de confiance ») sont décrits dans
-[`windows/README.fr.md`](windows/README.fr.md).
-
-> **Remarque :** l'installeur n'étant pas (encore) signé numériquement,
-> Windows affichera très probablement un écran bleu **« Windows a protégé
-> votre PC »** (SmartScreen) au premier lancement. C'est normal pour un
-> petit projet open source non signé — ce n'est pas le signe d'un logiciel
-> malveillant. Cliquez sur **Informations complémentaires**, puis sur
-> **Exécuter quand même** pour continuer. L'avertissement s'estompe avec
-> le temps, à mesure que l'installeur gagne en réputation auprès de
-> SmartScreen, ou disparaît immédiatement avec un certificat de signature
-> de code payant (voir la feuille de route).
+Jusqu'à la version 5.3.0, la version Windows était construite à partir de ce
+dépôt (voir le [CHANGELOG](CHANGELOG.fr.md)).
 
 ---
 
@@ -500,7 +460,7 @@ construire et ce qu'elle implique (un certificat auto-signé ajouté aux
 |---------|-------------|
 | [README.fr.md](README.fr.md) · [🇬🇧](README.md) | Présentation du projet |
 | Manuel — [Français](docs/planche-contact-manual.html) · [English](docs/planche-contact-manual.en.html) · [Deutsch](docs/planche-contact-manual.de.html) · [Español](docs/planche-contact-manual.es.html) | Manuel d'utilisation complet (également ouvert par l'onglet « Aide » de l'application) |
-| [windows/README.fr.md](windows/README.fr.md) · [🇬🇧](windows/README.md) | Instructions de construction sous Windows, prérequis, dépannage |
+| [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) | La version Windows, un projet séparé (sa propre documentation) |
 | [CHANGELOG.fr.md](CHANGELOG.fr.md) · [🇬🇧](CHANGELOG.md) | Historique des versions |
 | [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) · [🇬🇧](CONTRIBUTING.md) | Guide de contribution |
 | [PROJECT_CONTEXT.fr.md](PROJECT_CONTEXT.fr.md) · [🇬🇧](PROJECT_CONTEXT.md) | Notes pour les développeurs : architecture, conventions, décisions techniques |

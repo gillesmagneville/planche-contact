@@ -36,9 +36,9 @@ def setup_logging(log_path: Path) -> None:
 # Font bundled with the project (portfolio/fonts/, Bitstream Vera licence
 # - see portfolio/fonts/LICENSE.txt), used first: guarantees strictly
 # identical rendering on all platforms, rather than depending on a system
-# font found at a guessable path (e.g. C:/Windows/Fonts/arial.ttf), which
-# may fail silently depending on the machine and fall back to Pillow's
-# tiny built-in font.
+# font found at a guessable path (e.g. /usr/share/fonts/...), which may
+# fail silently depending on the machine and fall back to Pillow's tiny
+# built-in font.
 _BUNDLED_FONTS_DIR = Path(__file__).parent / "fonts"
 
 
@@ -55,7 +55,6 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFon
     candidates = [
         _BUNDLED_FONTS_DIR / f"DejaVuSans{suffix}.ttf",
         f"/usr/share/fonts/truetype/dejavu/DejaVuSans{suffix}.ttf",
-        f"C:/Windows/Fonts/arial{'bd' if bold else ''}.ttf",
         "/System/Library/Fonts/Helvetica.ttc",
         "/Library/Fonts/Arial.ttf",
     ]

@@ -12,6 +12,14 @@ Le projet suit autant que possible les recommandations de **Keep a Changelog** e
 
 - Le dépôt est renommé **`planche-contact-linux`** : tous les liens (README, manuels, politique de sécurité, paquet `.deb`, métadonnées AppStream, onglet « À propos ») pointent vers `github.com/gillesmagneville/planche-contact-linux`. L'ancienne adresse continue de rediriger.
 
+### Retiré
+
+- **La version Windows ne fait plus partie de ce dépôt.** Elle vit maintenant dans son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (un moteur en Rust, une fenêtre native WinUI 3, une entrée **Ouvrir dans Planche-Contact** dans le menu de l'Explorateur de fichiers et un installeur pour l'utilisateur courant), qui fait les mêmes planches à partir des mêmes réglages et des mêmes textes. Retirés ici :
+  - `windows/` (l'empaquetage PyInstaller et NSIS et le composant du menu contextuel de l'Explorateur), `build-windows.ps1` et `tests/test_windows_shellext.py` ;
+  - le code qui ne servait qu'au build Windows : le code de démarrage PyInstaller et l'option `--run-cli` de `planche-contact-gtk.py`, `os.startfile()`, la liste des lecteurs (et son texte « Ce PC ») dans le sélecteur de dossier, et le chemin de police Windows.
+
+  Le README, les manuels, `SECURITY.md`, `CONTRIBUTING.md` et `PROJECT_CONTEXT.md` renvoient maintenant vers le nouveau projet. Les entrées de ce fichier jusqu'à la version 5.3.0 gardent l'historique de la version Windows construite ici.
+
 ## [5.3.0] - 2026-11-25
 
 Le programme gagne une entrée **Ouvrir dans Planche-Contact** dans le menu du clic droit du gestionnaire de fichiers (Nautilus sous Linux, Explorateur de Windows sous Windows), et une option de ligne de commande pour traiter une liste de photos.

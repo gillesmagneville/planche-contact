@@ -369,9 +369,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # See the equivalent comment in planche-contact-gtk.py: needed so that
-    # multiprocessing.ProcessPoolExecutor works correctly in a frozen
-    # context (PyInstaller). No effect when run from source.
-    import multiprocessing
-    multiprocessing.freeze_support()
     main()

@@ -6,6 +6,8 @@ Thank you for your interest in contributing to **Planche-Contact**.
 
 Contributions of all kinds are welcome, including bug reports, feature requests, documentation improvements, translations and code contributions.
 
+This repository is the Linux version of Planche-Contact. The Windows version is a separate project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): bug reports and contributions about Windows belong there.
+
 By taking part in this project, you agree to follow its [Code of Conduct](CODE_OF_CONDUCT.md).
 
 To report a **security problem**, please do not open a public Issue: follow the [Security Policy](SECURITY.md).
@@ -64,7 +66,7 @@ This includes:
 - examples;
 - screenshots.
 
-The project documentation (`README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `PROJECT_CONTEXT.md` and `windows/README.md`) is bilingual: the English version is the default file (`X.md`) and the French version sits next to it (`X.fr.md`). When you change one of them, please update the other too, or say so in your Pull Request so that the maintainer can update it.
+The project documentation (`README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md` and `PROJECT_CONTEXT.md`) is bilingual: the English version is the default file (`X.md`) and the French version sits next to it (`X.fr.md`). When you change one of them, please update the other too, or say so in your Pull Request so that the maintainer can update it.
 
 ## Translations
 

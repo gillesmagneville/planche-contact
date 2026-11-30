@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Opening Planche-Contact from a context menu (right click in Nautilus or in
-the Windows Explorer) on a folder or on a selection of photos.
+Opening Planche-Contact from a context menu (right click in Nautilus) on a
+folder or on a selection of photos.
 
 The menu entry only passes the selected paths to the graphical interface,
 either on the command line or - to stay clear of the maximum command-line
-length (about 32,000 characters on Windows) when many photos are selected -
-in a UTF-8 text file, one path per line, given with ``--paths-from FILE``.
+length when many photos are selected - in a UTF-8 text file, one path per
+line, given with ``--paths-from FILE``.
 This module turns those paths into what the rest of the program understands:
 
 - ONE folder alone      -> that folder is the input folder, all its photos
@@ -73,9 +73,9 @@ def read_paths_file(path) -> list:
                 file_path.unlink()
             except OSError:
                 pass
-    # splitlines() removes the line ends ("\n" on Linux, "\r\n" on Windows)
-    # but leaves any other character alone: a file name may legitimately
-    # start or end with a space.
+    # splitlines() removes the line ends ("\n" or "\r\n", whoever wrote the
+    # file) but leaves any other character alone: a file name may
+    # legitimately start or end with a space.
     return [line for line in text.splitlines() if line.strip()]
 
 
@@ -150,13 +150,6 @@ def resolve_selection(paths: Iterable[str]) -> Optional[LaunchSelection]:
     photos = list(dict.fromkeys(photos))  # no duplicates, order kept
     if not photos:
         return None
-
-    # A selection normally lies on a single drive (Explorer cannot select
-    # across drives, nor can Nautilus across mount points): if it ever did,
-    # only the drive of the first photo is kept, as os.path.commonpath()
-    # cannot compare paths of different drives.
-    drive = os.path.splitdrive(str(photos[0]))[0].lower()
-    photos = [p for p in photos if os.path.splitdrive(str(p))[0].lower() == drive]
 
     common = Path(os.path.commonpath([str(p.parent) for p in photos]))
     relative = tuple(p.relative_to(common).as_posix() for p in photos)

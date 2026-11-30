@@ -25,7 +25,7 @@
 
 ![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![Platform](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-orange)
-![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+[![Windows](https://img.shields.io/badge/Windows-planche--contact--windows-0078D6)](https://github.com/gillesmagneville/planche-contact-windows)
 ![GTK](https://img.shields.io/badge/GTK-4-3584E4)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB)
 ![Status](https://img.shields.io/badge/Status-Stable-success)
@@ -46,7 +46,7 @@ Generate high-resolution contact sheets, PDF documents, responsive HTML gallerie
 
 **Latest stable release: [v5.3.0](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.0)**
 
-Planche-Contact is available as ready-to-use packages for Linux and Windows.
+Planche-Contact is available as ready-to-use packages for Linux. **Windows** has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
 ### Linux
 
@@ -83,25 +83,7 @@ A single file that bundles Python, GTK 4 and every library Planche-Contact needs
 
 ### Windows
 
-**Windows 10 / 11 — Installer**
-
-[Download `planche-contact_5.3.0_windows-setup.exe`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_windows-setup.exe)
-
-SHA-256:
-
-```text
-47ee8ecb1e5e589d87ed0b4e0261f000c0d32886951d8e5e6a3964eeb1830536
-```
-
-**Windows — Portable version**
-
-[Download `planche-contact_5.3.0_windows-portable.zip`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_windows-portable.zip)
-
-SHA-256:
-
-```text
-00d7b32543e3f12e4358da8886d22049e3fe71880dab9cd86e9b028e7c342995
-```
+The Windows version is a separate project, with its own installer: [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), [Releases page](https://github.com/gillesmagneville/planche-contact-windows/releases).
 
 If you simply want to use Planche-Contact, **you do not need to build it from source**.
 
@@ -187,7 +169,7 @@ Generate CSV indexes containing image information for further processing or arch
 
 ### Right-click from your file manager
 
-Right-click a folder, or a selection of photos, and choose **Open in Planche-Contact**: the program opens with that folder, or with only those photos. Available in Nautilus (Linux, `.deb` package) and in the Windows Explorer (installer, first level of the Windows 11 menu).
+Right-click a folder, or a selection of photos, and choose **Open in Planche-Contact**: the program opens with that folder, or with only those photos. Available in Nautilus (Linux, `.deb` package). The Windows version has its own entry in the File Explorer menu: see [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
 ### Command Line Interface
 
@@ -195,7 +177,7 @@ Use Planche-Contact from scripts or automated workflows through its command-line
 
 ### Linux and Windows
 
-The same core application is available on both Linux and Windows.
+This repository is the Linux version. The Windows version, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), is a separate project that makes the same sheets from the same settings.
 
 ---
 
@@ -345,6 +327,8 @@ This makes Planche-Contact particularly useful when you simply want to **present
 
 # What's new?
 
+The **Windows version** now has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): this repository no longer contains the Windows packaging (see the [CHANGELOG](CHANGELOG.md)).
+
 Version **5.3.0** adds an **Open in Planche-Contact** entry to the right-click menu of the file manager: on a folder, or on a selection of photos, in Nautilus (Linux, `.deb` package) and in the Windows Explorer (first level of the Windows 11 menu). The program opens with that folder, or with only those photos, and the results are generated in the same folder. The command line gains `--files-from`, which processes a list of photos.
 
 Version **5.2.2** is a maintenance release: the program gains no new feature. The Windows installer now speaks the four languages of the program and offers its shortcuts and a "Run" box, the messages of the log and the 35 mm equivalent of the captions follow the language of the program, the Spanish and German texts were proofread, and the AppImage build is more robust.
@@ -456,38 +440,17 @@ Run the application.
 
 # Windows Version
 
-Planche-Contact is available on Windows 10/11, sharing the exact same
-core engine (`portfolio/`) and GTK4 interface (`planche-contact-gtk.py`) as
-the Linux version — no separate codebase to maintain.
+The Windows version of Planche-Contact is a **separate project**:
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows). It is made for Windows 10 and 11: an engine
+written in Rust, a native window (WinUI 3), an **Open in Planche-Contact**
+entry in the File Explorer menu, and an installer for the current user, which
+needs no administrator rights. It makes the same contact sheets, PDF, HTML
+galleries and CSV indexes from the same settings, with the same texts in the
+four languages of the program. Download it from its
+[Releases page](https://github.com/gillesmagneville/planche-contact-windows/releases).
 
-**Status:** validated on real Windows hardware, with no known issues —
-official release. Build scripts produce both a portable `.zip` and an
-installer `.exe`.
-
-```powershell
-.\build-windows.ps1
-```
-
-The script checks prerequisites (Python 64-bit, GTK4 via
-[gvsbuild](https://github.com/wingtk/gvsbuild), PyInstaller, NSIS) and
-offers to install anything missing automatically. See
-[`windows/README.md`](windows/README.md) for full details, requirements
-and troubleshooting.
-
-The installer also offers an **Open in Planche-Contact** entry for the
-right-click menu of the Windows Explorer (first level of the Windows 11
-menu); the portable version has `register-context-menu.cmd` for that. How it
-works, what it needs to be built and what it implies (a self-signed
-certificate added to "Trusted People") are in
-[`windows/README.md`](windows/README.md#explorer-context-menu-open-in-planche-contact).
-
-> **Note:** since the installer isn't (yet) code-signed, Windows will very
-> likely show a blue **"Windows protected your PC"** (SmartScreen) warning
-> on first run. This is expected for a small, unsigned open-source project
-> — not a sign of malware. Click **More info**, then **Run anyway** to
-> proceed. The warning fades over time as the installer builds reputation
-> with SmartScreen, or disappears immediately with a paid code-signing
-> certificate (see Roadmap).
+Up to version 5.3.0, the Windows version was built from this repository (see
+the [CHANGELOG](CHANGELOG.md)).
 
 ---
 
@@ -497,7 +460,7 @@ certificate added to "Trusted People") are in
 |------|-------------|
 | [README.md](README.md) · [🇫🇷](README.fr.md) | Project overview |
 | User manual — [English](docs/planche-contact-manual.en.html) · [Français](docs/planche-contact-manual.html) · [Deutsch](docs/planche-contact-manual.de.html) · [Español](docs/planche-contact-manual.es.html) | Full user manual (also opened by the app's "Help" tab) |
-| [windows/README.md](windows/README.md) · [🇫🇷](windows/README.fr.md) | Windows build instructions, requirements, troubleshooting |
+| [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) | The Windows version, a separate project (its own documentation) |
 | [CHANGELOG.md](CHANGELOG.md) · [🇫🇷](CHANGELOG.fr.md) | Release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [🇫🇷](CONTRIBUTING.fr.md) | Contribution guidelines |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · [🇫🇷](PROJECT_CONTEXT.fr.md) | Developer notes: architecture, conventions, technical decisions |

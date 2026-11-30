@@ -12,6 +12,14 @@ The project follows the recommendations of **Keep a Changelog** and **Semantic V
 
 - The repository is renamed **`planche-contact-linux`**: every link (READMEs, manuals, security policy, `.deb` package, AppStream metadata, "About" tab) points to `github.com/gillesmagneville/planche-contact-linux`. The old address keeps redirecting.
 
+### Removed
+
+- **The Windows version is no longer part of this repository.** It now lives in its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (an engine in Rust, a native WinUI 3 window, an **Open in Planche-Contact** entry in the File Explorer menu and an installer for the current user), which makes the same sheets from the same settings and the same texts. Removed here:
+  - `windows/` (the PyInstaller and NSIS packaging and the Explorer context-menu component), `build-windows.ps1` and `tests/test_windows_shellext.py`;
+  - the code that only served the Windows build: the PyInstaller start-up code and the `--run-cli` option of `planche-contact-gtk.py`, `os.startfile()`, the list of drives (and its "This PC" text) in the folder chooser, and the Windows font path.
+
+  The README, the manuals, `SECURITY.md`, `CONTRIBUTING.md` and `PROJECT_CONTEXT.md` now point to the new project. The entries of this file up to version 5.3.0 keep the history of the Windows version built here.
+
 ## [5.3.0] - 2026-11-25
 
 The program gains an **Open in Planche-Contact** entry in the right-click menu of the file manager (Nautilus on Linux, Windows Explorer on Windows), and a command-line option to process a list of photos.

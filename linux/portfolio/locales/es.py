@@ -84,7 +84,6 @@ STRINGS = {
     "folder_picker.cancel": "Cancelar",
     "folder_picker.select": "Seleccionar esta carpeta",
     "folder_picker.home": "Carpeta personal",
-    "folder_picker.this_pc": "Este equipo",
 
     # --- Generation: validation, status, log ---
     "gen.select_input_first": "Seleccione una carpeta de entrada.",

@@ -6,49 +6,6 @@ import sys
 import os
 from pathlib import Path
 
-# --- Interception of the multiprocessing worker processes (BEFORE any
-# GTK import) --------------------------------------------------------
-# In a frozen executable (PyInstaller), each ProcessPoolExecutor worker
-# (used for the contact sheets and the HTML gallery, up to 64 workers in
-# parallel) relaunches this same executable. Without this VERY EARLY
-# interception - even before `import gi` -, each worker would needlessly
-# load the whole GTK4 stack (DLLs, typelibs...) before reaching
-# multiprocessing.freeze_support() further down, whereas a worker only
-# does image processing and never needs GTK. A non-negligible waste of
-# time, multiplied by the number of workers. No effect when running from
-# the sources (Linux/macOS, not frozen): freeze_support() does nothing
-# anyway in that normal case (not a worker), and execution carries on
-# normally further down.
-if getattr(sys, "frozen", False):
-    import multiprocessing
-    multiprocessing.freeze_support()
-    # If execution reaches this point, this is not a multiprocessing worker
-    # (otherwise freeze_support() would already have called sys.exit() above):
-    # we carry on normally towards loading the GTK application.
-
-# --- Windows bootstrap (PyInstaller-frozen package) ---------------------------
-# When the application runs as a Windows executable frozen by PyInstaller
-# (see windows/planche-contact.spec), GTK4 and its typelibs are bundled
-# next to the executable rather than installed in the system: PyGObject
-# must therefore be told explicitly where to find them, before the very
-# first `import gi`. No effect on Linux/macOS, nor when running from the
-# sources (getattr(sys, "frozen", False) is only true in an executable
-# frozen by PyInstaller).
-if sys.platform == "win32" and getattr(sys, "frozen", False):
-    _app_dir = Path(sys.executable).parent
-    _typelib_dir = _app_dir / "gi_typelibs"
-    if _typelib_dir.is_dir():
-        os.environ["GI_TYPELIB_PATH"] = str(_typelib_dir)
-    # GTK4's DLLs (gvsbuild's bin/) are bundled at the root of the package,
-    # next to the executable: we add it explicitly to the DLL search path
-    # (required since Python 3.8 on Windows, changing PATH alone is no
-    # longer enough).
-    if hasattr(os, "add_dll_directory"):
-        try:
-            os.add_dll_directory(str(_app_dir))
-        except OSError:
-            pass
-
 import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, GLib, Gio, Gdk, GdkPixbuf
@@ -95,13 +52,12 @@ def glib_idle_add(function, *args):
     - GLib.idle_add(function, *args)               (usual Pythonic form,
       provided by GLib's Python override module)
     - GLib.idle_add(priority, function, *args)      (raw signature of the
-      underlying C function, used if this override module is not loaded -
-      observed on a PyInstaller-frozen executable with the gvsbuild GTK4
-      stack on Windows: "TypeError: Must be number, not method").
+      underlying C function, used if this override module is not loaded:
+      "TypeError: Must be number, not method").
     This function first tries the Pythonic form; if it fails precisely for
-    this reason, it retries with the priority first.
-    No effect on Linux/macOS, where the Pythonic form always works on the
-    first try."""
+    this reason, it retries with the priority first. With the usual
+    PyGObject packages, the Pythonic form always works on the first
+    try."""
     try:
         return GLib.idle_add(function, *args)
     except TypeError:
@@ -352,7 +308,7 @@ class FolderPreviewController:
 class PlancheContactGTK(Gtk.Application):
     def __init__(self):
         # HANDLES_COMMAND_LINE: the folder or the photos given by a context menu
-        # (Nautilus, Windows Explorer) are received in do_command_line(); with
+        # (Nautilus) are received in do_command_line(); with
         # a second launch while the application is already open, this also
         # forwards them to the running instance instead of opening another
         # one.
@@ -603,7 +559,7 @@ class PlancheContactGTK(Gtk.Application):
         hbox.append(spacer)
         box.append(hbox)
 
-        # Photos selected in a context menu (Nautilus, Windows Explorer): shown
+        # Photos selected in a context menu (Nautilus): shown
         # only while such a selection is active, with the way back to the whole
         # folder. Hidden - and taking no room - otherwise.
         self.selection_box = Gtk.Box(spacing=10)
@@ -1600,11 +1556,8 @@ class PlancheContactGTK(Gtk.Application):
         else:
             shown_count = min(len(self.input_preview._files), per_page)
 
-        if getattr(sys, "frozen", False):
-            cmd = [sys.executable, "--run-cli"]
-        else:
-            cli_path = str(Path(__file__).parent / "portfolio" / "portfolio.py")
-            cmd = [sys.executable, cli_path]
+        cli_path = str(Path(__file__).parent / "portfolio" / "portfolio.py")
+        cmd = [sys.executable, cli_path]
 
         fd, preview_png_path = tempfile.mkstemp(suffix=".png", prefix="planche-contact-preview-")
         os.close(fd)
@@ -1841,9 +1794,9 @@ class PlancheContactGTK(Gtk.Application):
         filtered_model = Gtk.FilterListModel(model=dir_list, filter=dir_filter)
 
         def compare_names(*args):
-            # On some platforms/bindings, the comparator may be called with
-            # additional arguments (observed on Windows: an extra numeric argument
-            # besides the two items to compare) - we therefore keep only the
+            # With some PyGObject bindings, the comparator may be called with
+            # additional arguments (an extra numeric argument besides the two
+            # items to compare) - we therefore keep only the
             # arguments that really look like Gio.FileInfo (which expose
             # get_name()), rather than assuming a fixed positional order.
             items = [x for x in args if hasattr(x, "get_name")]
@@ -2014,25 +1967,6 @@ class PlancheContactGTK(Gtk.Application):
 
         home_path = str(Path.home())
         add_sidebar_button(_("folder_picker.home"), home_path, "user-home-symbolic")
-
-        # "This PC": drive letters available on Windows (local disks AND mapped
-        # network drives - os.listdrives() makes no difference, it lists
-        # everything that has an assigned letter). No effect on Linux/macOS,
-        # where this function does not exist.
-        if hasattr(os, "listdrives"):
-            try:
-                drives = os.listdrives()
-            except OSError:
-                drives = []
-            if drives:
-                sep_label = Gtk.Label(label=_("folder_picker.this_pc"))
-                sep_label.add_css_class("dim-label")
-                sep_label.set_xalign(0)
-                sep_label.set_margin_top(10)
-                sidebar.append(sep_label)
-                for drive in drives:
-                    if Path(drive).is_dir():
-                        add_sidebar_button(drive, drive, "drive-harddisk-symbolic")
 
         # Reuses the user's existing GTK bookmarks (shared with Nautilus and
         # the other GTK apps), if there are any.
@@ -2277,7 +2211,7 @@ class PlancheContactGTK(Gtk.Application):
         threading.Thread(target=scan_folders, daemon=True).start()
 
     # ====================== CONTEXT MENU LAUNCH ======================
-    # "Open in Planche-Contact" in the Nautilus / Windows Explorer menu starts
+    # "Open in Planche-Contact" in the Nautilus menu starts
     # the program with the folder or the photos that were selected (see
     # portfolio/launch.py): they are put in the form here, the generation is
     # left to the user.
@@ -2439,20 +2373,10 @@ class PlancheContactGTK(Gtk.Application):
         opacity = int(self.watermark_opacity_scale.get_value())
         html_per_page = int(self.html_per_page_scale.get_value())
 
-        if getattr(sys, "frozen", False):
-            # Frozen executable (PyInstaller, Windows build): sys.executable
-            # points to the application itself (planche-contact-gtk.exe), not to a
-            # generic Python interpreter able to run a separate portfolio.py
-            # script. We therefore relaunch this same exe with a special flag
-            # (--run-cli), intercepted at the very bottom of this file to delegate
-            # directly to portfolio.py's CLI logic, without ever instantiating the
-            # GTK application.
-            cmd = [sys.executable, "--run-cli"]
-        else:
-            # Running from the sources: sys.executable is a real Python
-            # interpreter, to which we pass the CLI script to run.
-            cli_path = str(Path(__file__).parent / "portfolio" / "portfolio.py")
-            cmd = [sys.executable, cli_path]
+        # sys.executable is a real Python interpreter, to which we pass the
+        # CLI script to run.
+        cli_path = str(Path(__file__).parent / "portfolio" / "portfolio.py")
+        cmd = [sys.executable, cli_path]
 
         cmd += [
             "-i", input_dir,
@@ -2577,8 +2501,7 @@ class PlancheContactGTK(Gtk.Application):
             self.log_buffer.insert(end_iter, text)
         except TypeError:
             # Fallback on the raw C signature (buffer, iter, text, length) if
-            # Gtk's Python override module is not loaded - see the comment in
-            # windows/planche-contact.spec.
+            # Gtk's Python override module is not loaded.
             self.log_buffer.insert(end_iter, text, -1)
         mark = self.log_buffer.get_insert()
         self.log_view.scroll_mark_onscreen(mark)
@@ -2604,24 +2527,15 @@ class PlancheContactGTK(Gtk.Application):
         dialog.show(self._dialog_parent())
 
     def _open_path_with_default_app(self, path: Path) -> bool:
-        """Opens a file with the operating system's default application. On
-        Windows, os.startfile() is the native API for this (no extra
-        dependency); on Linux/macOS, Gio.AppInfo is used. Returns True on
-        success, False otherwise (the caller is responsible for displaying a
-        suitable message)."""
-        if sys.platform == "win32":
-            try:
-                os.startfile(str(path))  # nosec - normal file opening
-                return True
-            except OSError:
-                return False
-        else:
-            try:
-                uri = Gio.File.new_for_path(str(path)).get_uri()
-                Gio.AppInfo.launch_default_for_uri(uri, None)
-                return True
-            except Exception:
-                return False
+        """Opens a file with the system's default application, through
+        Gio.AppInfo. Returns True on success, False otherwise (the caller is
+        responsible for displaying a suitable message)."""
+        try:
+            uri = Gio.File.new_for_path(str(path)).get_uri()
+            Gio.AppInfo.launch_default_for_uri(uri, None)
+            return True
+        except Exception:
+            return False
 
     def _open_planches(self):
         if not self._last_result:
@@ -2659,7 +2573,7 @@ class PlancheContactGTK(Gtk.Application):
         gallery_index = self._last_result["output_dir"] / "gallery" / "index.html"
         if not gallery_index.is_file():
             return
-        # Gio.AppInfo / os.startfile (as for the PDF/CSV) rather than Python's
+        # Gio.AppInfo (as for the PDF/CSV) rather than Python's
         # webbrowser module: the latter does not faithfully report a failure
         # (it launches xdg-open in the background and often considers the
         # operation successful even if no browser could actually be found).
@@ -2838,19 +2752,5 @@ class PlancheContactGTK(Gtk.Application):
 
 
 if __name__ == "__main__":
-    # multiprocessing.freeze_support() is now called much earlier, at the
-    # very top of the file (even before `import gi`) - see the comment
-    # there. Nothing to redo here.
-
-    if len(sys.argv) > 1 and sys.argv[1] == "--run-cli":
-        # Relaunch of the frozen executable itself in CLI mode (see
-        # _on_generate above, needed because sys.executable points to this same
-        # application in a PyInstaller-frozen executable, not to a generic
-        # Python interpreter). We delegate directly to portfolio.py's CLI entry
-        # point, without ever instantiating the GTK application.
-        from portfolio.portfolio import main as portfolio_cli_main
-        sys.argv = [sys.argv[0]] + sys.argv[2:]  # removes "--run-cli" before argparse
-        portfolio_cli_main()
-    else:
-        app = PlancheContactGTK()
-        app.run(sys.argv)
+    app = PlancheContactGTK()
+    app.run(sys.argv)

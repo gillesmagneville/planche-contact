@@ -19,7 +19,7 @@ Signalez-la en privé, de l'une de ces deux façons :
 
 Indiquez, autant que possible :
 
-- la version de Planche-Contact (affichée dans la fenêtre « À propos ») et la façon dont vous l'avez installé (paquet `.deb`, AppImage, installeur ou version portable Windows, ou depuis le code source) ;
+- la version de Planche-Contact (affichée dans la fenêtre « À propos ») et la façon dont vous l'avez installé (paquet `.deb`, AppImage, ou depuis le code source) ;
 - votre système d'exploitation ;
 - la description du problème et les étapes pour le reproduire ;
 - l'impact que vous lui voyez ;
@@ -42,7 +42,7 @@ Planche-Contact travaille sur votre ordinateur, sur vos propres photos, et ne le
 
 - une image ou un fichier RAW, ou un profil de réglages (fichier JSON), fait exécuter du code au programme ou lui fait lire ou écrire des fichiers qu'il ne devrait pas ;
 - une galerie HTML générée exécute du code provenant des noms de fichiers ou des métadonnées des photos ;
-- le paquet `.deb` ou son script d'installation, l'AppImage, l'installeur Windows ou les scripts de construction peuvent être détournés ;
+- le paquet `.deb` ou son script d'installation, l'AppImage ou les scripts de construction peuvent être détournés ;
 - un fichier d'une version publiée ne correspond pas à son empreinte `.sha256` publiée.
 
 ## Ce qui n'est pas concerné
@@ -53,4 +53,4 @@ Planche-Contact travaille sur votre ordinateur, sur vos propres photos, et ne le
 
 ## Vérifier ce que vous téléchargez
 
-Téléchargez Planche-Contact uniquement depuis la page des [Releases](https://github.com/gillesmagneville/planche-contact-linux/releases) de ce dépôt. Chaque fichier est publié avec son empreinte `.sha256`, également donnée dans le [README](README.fr.md). L'installeur Windows n'est pas signé numériquement (voir le README) : cette vérification n'en est que plus utile.
+Téléchargez Planche-Contact uniquement depuis la page des [Releases](https://github.com/gillesmagneville/planche-contact-linux/releases) de ce dépôt. Chaque fichier est publié avec son empreinte `.sha256`, également donnée dans le [README](README.fr.md). La version Windows est un projet séparé, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), avec sa propre [politique de sécurité](https://github.com/gillesmagneville/planche-contact-windows/blob/main/SECURITY.fr.md) : signalez-y une vulnérabilité de la version Windows.

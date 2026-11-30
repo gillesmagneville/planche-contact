@@ -84,7 +84,6 @@ STRINGS = {
     "folder_picker.cancel": "Abbrechen",
     "folder_picker.select": "Diesen Ordner auswählen",
     "folder_picker.home": "Persönlicher Ordner",
-    "folder_picker.this_pc": "Dieser PC",
 
     # --- Generation: validation, status, log ---
     "gen.select_input_first": "Bitte wählen Sie einen Quellordner aus.",

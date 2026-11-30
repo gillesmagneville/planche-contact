@@ -19,7 +19,7 @@ Report it privately, in one of these two ways:
 
 Please include, as far as you can:
 
-- the Planche-Contact version (shown in the "About" window) and how you installed it (`.deb` package, AppImage, Windows installer or portable version, or from the source code);
+- the Planche-Contact version (shown in the "About" window) and how you installed it (`.deb` package, AppImage, or from the source code);
 - your operating system;
 - a description of the problem and the steps to reproduce it;
 - what you think the impact is;
@@ -42,7 +42,7 @@ Planche-Contact works on your computer, on your own photos, and does not send th
 
 - an image or RAW file, or a settings profile (JSON file), makes the program run code or read or write files it should not;
 - a generated HTML gallery runs code coming from file names or photo metadata;
-- the `.deb` package or its installation script, the AppImage, the Windows installer or the build scripts can be abused;
+- the `.deb` package or its installation script, the AppImage or the build scripts can be abused;
 - a file of a release does not match its published `.sha256` fingerprint.
 
 ## What is not covered
@@ -53,4 +53,4 @@ Planche-Contact works on your computer, on your own photos, and does not send th
 
 ## Checking what you download
 
-Download Planche-Contact only from the [Releases page](https://github.com/gillesmagneville/planche-contact-linux/releases) of this repository. Each file is published with its `.sha256` fingerprint, which is also given in the [README](README.md). The Windows installer is not code-signed (see the README), so this check is all the more useful.
+Download Planche-Contact only from the [Releases page](https://github.com/gillesmagneville/planche-contact-linux/releases) of this repository. Each file is published with its `.sha256` fingerprint, which is also given in the [README](README.md). The Windows version is a separate project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), with its own [security policy](https://github.com/gillesmagneville/planche-contact-windows/blob/main/SECURITY.md): report a vulnerability of the Windows version there.

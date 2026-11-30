@@ -3,7 +3,7 @@
 
 Deliberately a simple Python dictionary per language (portfolio/locales/)
 rather than gettext/.po/.mo: no compilation step, no extra dependency to
-package in the .deb or the Windows installer - a choice consistent with
+package in the .deb or the AppImage - a choice consistent with
 the rest of the project (see PROJECT_CONTEXT.md, §5).
 
 These dictionaries serve the graphical interface (planche-contact-gtk.py)

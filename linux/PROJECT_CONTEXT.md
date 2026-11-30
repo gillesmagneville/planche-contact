@@ -4,7 +4,8 @@
 
 This document is the complete technical reference for anyone (human or
 AI) taking over this project. It covers the whole project: the common engine,
-the graphical interface, and the two ports (Linux and Windows).
+the graphical interface, and the Linux packaging. The Windows version is a
+separate project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (see §4.3).
 
 ---
 
@@ -27,8 +28,11 @@ Two ways to use it:
 Supported photo formats: JPEG, PNG, TIFF, BMP, WEBP, HEIC/HEIF, and
 RAW (CR2, CR3, NEF, DNG, ARW).
 
-Platforms: Linux (Debian/Ubuntu, `.deb` package) and Windows 10/11 (portable
-`.zip` or `.exe` installer) — same source code, separate packaging.
+Platforms: Linux (Debian/Ubuntu, `.deb` package, and an AppImage for any
+distribution). **Windows** has its own project,
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (an engine in Rust, a native
+WinUI 3 window), which makes the same sheets from the same settings and the
+same texts: see §4.3.
 
 ---
 
@@ -39,16 +43,15 @@ Platforms: Linux (Debian/Ubuntu, `.deb` package) and Windows 10/11 (portable
 The project is structured in **two strictly separated layers**:
 
 1. **The engine (`portfolio/`)**: 100% pure Python, no dependency on the
-   graphical interface. Usable on its own as a CLI. This is the layer that is
-   *entirely shared* between Linux and Windows, with no adaptation whatsoever.
+   graphical interface. Usable on its own as a CLI. It is the reference of
+   the engine of the Windows version, a separate project (see §4.3).
 2. **The graphical interface (`planche-contact-gtk.py`)**: GTK4 (PyGObject),
    a single file. It calls the engine either through a direct import (previews),
    or as a subprocess (generation, so as never to freeze the interface).
 
-Packaging (`.deb` on one side, `.exe`/`.zip` on the other) is the **only**
-part really duplicated between the two platforms — and even then, the two
-build scripts follow the same logic (version management, interactive
-confirmation, `-Major/-Minor/-Patch` options).
+Packaging is separate for each format of this repository: `build-deb.sh`
+(`.deb`) and `build-appimage.sh` (AppImage). The Windows packaging belongs to
+the `planche-contact-windows` repository.
 
 ### 2.2 The engine (`portfolio/`)
 
@@ -83,8 +86,7 @@ Main components:
 - **Custom folder chooser** (`_choose_folder`): entirely
   built by hand (`Gtk.DirectoryList` + `Gtk.FilterListModel` +
   `Gtk.CustomFilter`), not the native dialog (unreliable depending on the
-  system). Sidebar (home folder, GTK bookmarks on Linux,
-  list of drives on Windows), clickable breadcrumb, direct path
+  system). Sidebar (home folder, GTK bookmarks), clickable breadcrumb, direct path
   entry field (useful for network shares), preview panel
   with pagination.
 - **`FolderPreviewController`**: reusable class for the thumbnail
@@ -95,16 +97,14 @@ Main components:
   `subprocess.Popen`, reads stdout line by line for the progress bar
   and the log.
 - **"View results" menu**: opens each deliverable with the system's
-  default application (`Gio.AppInfo` on Linux/macOS,
-  `os.startfile()` on Windows), with a clear warning window if
+  default application (`Gio.AppInfo`), with a clear warning window if
   no application is configured. The contact sheets open the
   `planches/` **folder** (file manager), not an individual file
   — identical behavior whatever the number of sheets
   generated, unlike the old approach (multi-image viewer
   falling back to the first sheet alone).
 - **`glib_idle_add()`**: wrapper around `GLib.idle_add()` tolerant of
-  two different calling conventions depending on the platform/binding (see
-  §6, PyGObject/Windows bug).
+  two different calling conventions depending on the PyGObject binding.
 - **Language selector**: in a **Preferences** dialog (`_open_preferences()`), reachable via the menu button (hamburger icon,
   `open-menu-symbolic`) of the title bar — **not** in the About
   tab, which deliberately stays purely informative (version, license,
@@ -173,14 +173,13 @@ Main components:
 ## 3. Directory layout
 
 ```
-planche-contact/
-├── planche-contact-gtk.py          # GTK4 interface (shared Linux/Windows)
+planche-contact-linux/
+├── planche-contact-gtk.py          # GTK4 interface
 ├── planche-contact-gtk             # Launch wrapper (Linux)
 ├── build-deb.sh                    # .deb package build (Linux)
 ├── build-appimage.sh               # AppImage build (Linux, any distribution; uses quick-sharun from Anylinux-AppImages, SHA-256 checked)
-├── build-windows.ps1               # Root relay -> windows/build-windows.ps1
 │
-├── portfolio/                      # Engine, 100% shared
+├── portfolio/                      # Engine
 │   ├── __init__.py
 │   ├── config.py
 │   ├── scanner.py
@@ -209,43 +208,6 @@ planche-contact/
 │   ├── postinst                    # Checks the bundled Python environment at installation
 │   └── postrm
 │
-├── windows/                        # Windows packaging only
-│   ├── build-windows.ps1           # Actual build script
-│   ├── planche-contact.spec        # PyInstaller config (bundles GTK4 + gi.overrides)
-│   ├── installer.nsi               # NSIS script (.exe installer)
-│   ├── build-shellext.ps1          # Builds the Explorer context menu (called by build-windows.ps1)
-│   ├── shellext/                   # C++ DLL (IExplorerCommand), sparse MSIX manifest, (un)register scripts
-│   ├── README.md                   # Prerequisites, troubleshooting, pipeline details
-│   └── README.fr.md                # French version of the above
-│
-├── metainfo/
-│   └── planche-contact.metainfo.xml # AppStream metadata (App Center, PackageKit)
-│
-├── docs/
-│   ├── planche-contact-manual.html    # Complete user manual (French, reference)
-│   ├── planche-contact-manual.en.html
-│   ├── planche-contact-manual.de.html
-│   └── planche-contact-manual.es.html
-├── screenshots/
-│   └── application-icon.png        # Icon source (converted by each build script)
-│
-├── requirements.txt
-├── VERSION                         # Single version number, shared by the two build scripts
-├── README.md                       # English (default); French version: README.fr.md
-├── README.fr.md
-├── CHANGELOG.md                    # English (default); French version: CHANGELOG.fr.md
-├── CHANGELOG.fr.md
-├── CONTRIBUTING.md                 # English (default); French version: CONTRIBUTING.fr.md
-├── CONTRIBUTING.fr.md
-├── LICENSE                         # GNU GPL v3
-├── CODE_OF_CONDUCT.md              # Contributor Covenant 3.0 (CC BY-SA 4.0); French version: CODE_OF_CONDUCT.fr.md
-├── CODE_OF_CONDUCT.fr.md
-├── SECURITY.md                     # Security policy (English, default); French version: SECURITY.fr.md
-├── SECURITY.fr.md
-├── PROJECT_CONTEXT.md              # This file (English)
-└── PROJECT_CONTEXT.fr.md           # French version of this file
-```
-
 **Note**: `docs/screenshots/` has not existed for a long time (removed from the
 repository), it must no longer be mentioned as part of the
 directory layout. `portfolio/Utilisation` has been corrected (only `--background`
@@ -264,7 +226,7 @@ exist in the current `portfolio.py`).
 | reportlab | ≥ 4.0 | PDF generation |
 | rawpy | ≥ 2.24 | RAW decoding (bundles LibRaw). Optional: without it, RAW files are skipped with a warning |
 | exifread | ≥ 3.0 | EXIF reading of RAW files (PIL cannot do it) |
-| PyGObject (`gi`) | — | GTK4 bindings. Cannot be reliably installed through pip: system package on Linux (`python3-gi`), gvsbuild wheels on Windows |
+| PyGObject (`gi`) | — | GTK4 bindings. Cannot be reliably installed through pip: system package (`python3-gi`) |
 
 ### 4.2 Linux-specific
 
@@ -273,18 +235,25 @@ exist in the current `portfolio.py`).
 - `python3-exifread` (apt) + `rawpy` (pip) installed automatically into the bundled venv by `build-deb.sh`
 - `metainfo/planche-contact.metainfo.xml` (AppStream metadata), installed by `build-deb.sh` into `/usr/share/metainfo/` — needed for App Center (PackageKit + AppStream, since Ubuntu 26.04) to fully recognize the package (size, enriched description) instead of limiting itself to the `.desktop` file
 
-### 4.3 Windows-specific
+### 4.3 The Windows version (separate project)
 
-- Python **must match exactly** the version targeted by the
-  latest gvsbuild release (currently Python 3.14 — see §6, this
-  constraint changes with each new gvsbuild release)
-- [gvsbuild](https://github.com/wingtk/gvsbuild): precompiled GTK4 stack
-  for Windows (downloaded and installed automatically into `C:\gtk` by
-  `build-windows.ps1` if missing)
-- PyInstaller (freezes the application into an `.exe`)
-- NSIS (generates the `.exe` installer — optional, otherwise only the
-  portable `.zip` version is produced)
-- winget (used for the automatic installation of NSIS/Python if missing)
+The Windows version lives in its own repository,
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): an engine in Rust (a rewrite, rule for rule,
+of `portfolio/`), a native window (C#, WinUI 3), an entry in the File Explorer
+menu and a per-user installer. It was part of this repository up to version
+5.3.0 (the history stays in `CHANGELOG.md`).
+
+What the two projects share, and what to do when this repository changes:
+
+- **The results**: same layouts, captions, themes, watermark, profiles, PDF,
+  HTML gallery and CSV. A change of behaviour of the engine (`portfolio/`) is
+  carried over by hand to the Windows engine.
+- **The texts**: `portfolio/locales/*.py` are copied unchanged into the
+  Windows repository. A new or changed text is copied there too.
+- **The settings file** (`~/.config/planche-contact/settings.json` on Linux)
+  has the same keys on both systems.
+- **The manuals** (`docs/`) exist in the same four languages; each project
+  has its own, the Windows one describing the Windows window.
 
 ---
 
@@ -293,12 +262,9 @@ exist in the current `portfolio.py`).
 - **Language**: code identifiers (variables, functions, classes) and code
   comments (including docstrings and the comments of the JavaScript/CSS
   embedded in the HTML gallery) in English (the build and packaging scripts —
-  `build-deb.sh`, `build-appimage.sh`, `build-windows.ps1`, `debian/postinst` —
+  `build-deb.sh`, `build-appimage.sh`, `debian/postinst` —
   are entirely in English, messages included, and their confirmation questions
-  are answered by `y` (`[y/N]`); the comments of `windows/installer.nsi` and
-  `windows/planche-contact.spec` are in English too, and the Windows installer
-  itself speaks the four languages of the program, English being the fallback
-  when Windows is in another language); strings visible to the user in the
+  are answered by `y` (`[y/N]`)); strings visible to the user in the
   interface and messages through `portfolio/locales/` (English, French,
   German, Spanish — `en.py` must stay complete, since English is the
   fallback language). The documentation (`.md` files) is bilingual: the
@@ -341,12 +307,10 @@ exist in the current `portfolio.py`).
   the real identity of the file via `os.path.samefile()`, never a
   textual comparison (`Path.resolve()` + `relative_to()`/`==`). The same
   physical folder can have several different textual representations
-  depending on the path taken — a mapped network drive
-  (`Z:\photos`) and its UNC path equivalent
-  (`\\server\share\photos`) under Windows are the most
-  common example. `Path.resolve()` does not unify them, unlike
-  `os.path.samefile()` (see `CHANGELOG.md`, recursion bug under
-  Windows). `os.path.samefile()` makes one system call per comparison:
+  depending on the path taken — the same folder mounted in two
+  places (a bind mount, a network share mounted twice) is an example.
+  `Path.resolve()` does not unify them, unlike `os.path.samefile()` (see
+  `CHANGELOG.md`, recursion bug first met on Windows). `os.path.samefile()` makes one system call per comparison:
   always bound the climb through the parent folders (`boundary` parameter
   of `_is_within()` in `scanner.py`) rather than climbing up to the
   filesystem root for each file — noticeable on a network
@@ -504,8 +468,8 @@ exist in the current `portfolio.py`).
   rechecked that a browser can read a neighboring file over `file://`.
 - **Watermark**: always through `utils.apply_watermark()` — a single
   function, never watermark logic duplicated locally.
-- **GTK/Windows compatibility**: systematic defensive pattern for
-  platform-sensitive PyGObject calls:
+- **PyGObject compatibility**: defensive pattern for
+  binding-sensitive PyGObject calls:
   ```python
   try:
       GLib.idle_add(function, *args)           # expected pythonic form
@@ -558,7 +522,7 @@ exist in the current `portfolio.py`).
   source; `en.py`/`de.py`/`es.py` must always have exactly the
   same set of keys — explicitly checked in a test), not gettext/.po/.mo
   — a deliberate choice to avoid a compilation step and an additional
-  dependency to bundle in the `.deb`/Windows installer.
+  dependency to bundle in the `.deb`/AppImage.
   New user-visible string = new key in the 4
   files of `locales/`, never hard-coded text in
   `planche-contact-gtk.py`. A language change only takes effect on
@@ -618,19 +582,12 @@ without knowing the reason):
 | A single watermark function (`utils.apply_watermark`) | There were originally 3 different versions (sheets, gallery, an unused one), with a real inverted-angle bug between two of them |
 | A single decoding pass for the HTML gallery | The thumbnail and the "full-size" image were previously decoded twice separately — significant performance gain |
 | RAW preview: embedded thumbnail preferred over full demosaicing | Full demosaicing is slow; the JPEG preview embedded by the camera is enough for thumbnails/previews |
-| Font bundled with the project (`portfolio/fonts/`) | Depending on a guessed system path (e.g. `C:/Windows/Fonts/arial.ttf`) could fail silently and fall back to Pillow's tiny font |
+| Font bundled with the project (`portfolio/fonts/`) | Depending on a guessed system path (e.g. `/usr/share/fonts/...`) could fail silently and fall back to Pillow's tiny font |
 | Main window: natural minimum size, no forced size | Explicit request: open as small as possible while remaining resizable |
-| Windows port: same source code, no fork | The engine is already 100% portable; duplicating would have doubled the maintenance load for no gain |
-| `--run-cli`: the frozen exe relaunches itself in CLI mode | In a frozen executable, `sys.executable` points to the exe itself, not to a generic Python interpreter able to run `portfolio.py` as a separate script |
-| `multiprocessing.freeze_support()` called **before** `import gi` | Double effect: (1) prevents the `ProcessPoolExecutor` workers from crashing with "Unknown option --multiprocessing-fork", (2) spares them from needlessly loading the whole GTK4 stack (performance gain on Windows) |
-| `gi.overrides` explicitly bundled (`collect_submodules`) in the `.spec` | PyInstaller does not detect these modules automatically (loaded dynamically by PyGObject, never by a visible explicit `import`); without them, several GTK/GLib APIs fall back to their stricter raw C signature |
-| `contents_directory='.'` in the PyInstaller `.spec` | PyInstaller 6+ places everything in an `_internal/` subfolder by default; the Windows startup code expects to find the DLLs/typelibs directly next to the executable |
 | Repository renamed `planche-contact-linux` → `planche-contact` | The project has no longer been Linux-only since the Windows port |
+| The Windows packaging and the Windows-only code were removed from this repository (2026-11-30): `windows/`, `build-windows.ps1`, the PyInstaller start-up code and `--run-cli`, `os.startfile()`, the list of drives of the folder chooser, the Windows font path | The Windows version is made in `planche-contact-windows`; keeping an older Windows build here would offer two different Windows programs. The history up to 5.3.0 stays in `CHANGELOG.md` |
 | Repository renamed back `planche-contact` → `planche-contact-linux` (2026-11-27) | The native Windows version (Rust engine, C# WinUI 3 window) lives in its own repository, `planche-contact-windows`, as Convert images does |
-| `windows/build-windows.ps1` + relay at the root | Symmetry with `build-deb.sh` (launched from the root) without duplicating the build logic itself |
 | `fpm` (`build-deb.sh`): maintenance scripts through `--after-install`/`--after-remove`, never a `DEBIAN/` folder in the `-C` sources | Unlike native `dpkg-deb --build`, `fpm` never treats a folder named `DEBIAN/` among its sources specially: such a folder ends up as inert data content (installed as is on the target machine), never recognized as maintenance scripts nor run by dpkg |
-| NSIS `IntFmt`: always the printf style (`"0x%X"`), never the mnemonic syntax (`"0xX"`) | `"0xX"` is documented on the NSIS wiki (valid in NSIS 2.x) but no longer converts anything in NSIS 3.x — it returns the literal string unchanged, silently making any `WriteRegDWORD` that depends on it fail (e.g. `EstimatedSize`, fallback to 0) |
-| `makensis` + Wine installable via `apt` in Claude's Linux sandbox | Makes it possible to **compile AND run** a real NSIS installer to reproduce/validate a Windows bug without access to a real Windows machine. Requires `nsis` (universe package), and for a 32-bit NSIS installer by default: `dpkg --add-architecture i386` + `wine32:i386` (`wine64` alone is not enough). Registry writes can be checked with `wine reg query`. Does not replace a real user test (visual theme, real UAC, etc.) but makes it possible to confirm/refute a logic fix before handing it over |
 | GTK4 + Xvfb installable via `apt` in Claude's Linux sandbox | Makes it possible to **actually run** `planche-contact-gtk.py` (not just check its syntax): `apt-get install gir1.2-gtk-4.0 python3-gi`, then `Xvfb :99 & DISPLAY=:99 python3 script.py`. Drive the app by direct introspection of the widgets (`app.win`, `app.run_button.get_label()`, `dropdown.set_selected(i)`...) via `GLib.timeout_add()` after `app.connect("activate", ...)`, rather than a dedicated UI automation tool. **Xvfb never survives between two separate tool calls** (like test HTTP servers): start Xvfb and launch the Python script in the **same** shell command, never two separate commands (`xvfb-run -a cmd...` handles this automatically, preferable to a manual `Xvfb &`) |
 | GTK4 test environment: `python3.12` + `gir1.2-gtk-4.0` specifically, not the sandbox's default `python3` | PyGObject's compiled extension (`_gi.cpython-312-*.so`) only matches Python 3.12 in this environment (the default `python3` is 3.13 → `ImportError` on `gi`); and the `Gtk-4.0` typelib requires the `gir1.2-gtk-4.0` package in addition to `libgtk-4-1` (otherwise `ValueError: Namespace Gtk not available`). Also install the engine's dependencies for this specific interpreter (`python3.12 -m pip install --break-system-packages Pillow reportlab exifread numpy pytest`) |
 | Any test script that drives `planche-contact-gtk.py` must itself keep ALL side-effect code (instantiating `Gtk.Application`, creating files...) under `if __name__ == "__main__":` | `ThumbnailGenerator.generate_parallel()` uses `multiprocessing` in `spawn` context, which **re-runs the entire launcher script** in each worker process (under the module name `__mp_main__`, not `__main__` — so a correctly placed `if __name__ == "__main__":` does protect the code it surrounds). A test script whose preparation code (e.g. `app = PlancheContactGTK()`, creating test photos) is outside this guard ends up re-run by each worker, causing hangs/cascading recursion (observed: a test script causing a hang of several minutes, diagnosed as this test harness bug, not a product bug) |
@@ -638,13 +595,9 @@ without knowing the reason):
 | `pkill -f <pattern>` in a shell command launched by Claude: always wrap the pattern with a character class (`pkill -9 -f "[s]moke_test"` rather than `"smoke_test"`) | `pkill -f` matches against the full command-line text of EVERY process, including that of the shell running the `pkill` command itself: if the searched pattern appears literally in the typed `pkill` command (e.g. `pkill -9 -f smoke_test`), it ends up killing its own parent shell, silently interrupting the rest of the compound command (pitfall encountered and diagnosed in this session). The character class (`[s]moke_test`) breaks this false positive without changing the pattern sought in the REAL target processes |
 | Any translated text (`_()`) executed in a `ProcessPoolExecutor(mp_context=spawn)` worker must explicitly receive the active language through the `initializer` (see `htmlgallery._init_worker_logging(log_path, language)` and `thumbnail._init_worker_logging(log_path, language)`, which call `set_language(language)`) | `spawn` starts a fresh Python interpreter per worker, which inherits NO state from the parent process (unlike `fork`): `set_language()`, called only once at CLI startup in the main process, never took place in these workers, and `portfolio.i18n._(...)` silently falls back there to its fallback language (English) whatever `--language` is. Bug found concretely during a load test (`utils.format_file_size()`, called from the HTML gallery generation worker, displayed "92.4 KB" in a gallery generated in French). Fixed by propagating the already-resolved language (`get_language()`) in `initargs`, the same mechanism already used to reconfigure logging in these workers. `contactsheet.py`/`thumbnail.py` are today NOT concerned (all their translated text runs in the main process) — but any future translated text added to code run by a `spawn` worker will have to apply the same rule |
 | Any text area drawn in fixed pixels (JPEG/PDF sheets, `contactsheet.py`) must be **actively bounded** (wrapped to the width, reserved area enlarged accordingly in height, ellipsis only as a very last resort) to the space reserved for it - never assume that the content "will fit" | Unlike HTML (which naturally wraps text that is too long inside its container), a Pillow canvas never limits by itself the area where `ImageDraw.text()` draws: `_draw_caption()` drew text of any width without ever constraining it to the width of the cell. With several caption fields joined on the same line (default setting `lines=1`, a very common case), the text went well beyond the thumbnail and overflowed into the neighboring columns - reported by the user ("captions overlap and are unreadable"), not detected by the existing tests (which never combined several fields on one line). In the same way, the height reserved for a "below"/"above" caption only followed `layout.caption_area_mm`, independently of `captions.lines`/`captions.font_size`: increasing the latter without manually enlarging `caption_area_mm` made the last lines overflow into the photo of the next row. Fixed by (1) `layout_engine._reserve_caption_px()` which now reserves the MAXIMUM between `caption_area_mm` and the height actually needed for the number of lines/`font_size` - never the configured value alone - and (2) wrapping the captions within the width of a thumbnail (`presentation.captions.layout_caption_lines()`, which receives a `measure(text) -> width` function supplied by `contactsheet.py` to stay independent of PIL). The number of lines actually needed depends on the text, hence on the thumbnail width, hence on the reserved height: `ContactSheetGenerator._plan_page()` iterates (measure -> `compute_page_layout(..., caption_lines=n)` -> measure again) until stable, capped at `MAX_AUTO_CAPTION_LINES`; each sheet therefore adjusts the caption height to its own photos. `_draw_caption()` keeps two safety nets (single word too wide, lines beyond the reserved height -> "…"). A first version of this fix merely truncated with "…": no more overlap, but the user saw the information cut off below the photos - truncation alone is NOT an acceptable fix for text the user explicitly asked to display. Since the PDF directly embeds the same JPEGs as the sheets, it is fixed automatically along with them. Generalizable lesson: any future fixed-size text area in this module must apply the same principle (bound actively, never assume) |
-| Context menu (Nautilus, Windows Explorer): the entry only passes the selected paths to the graphical interface, through a temporary UTF-8 list file (`--paths-from`), and never generates anything itself | A command line is limited (about 32,000 characters on Windows); nothing heavy may run inside Nautilus or the Explorer (a crash would take them down). The application deletes the list file once read, only if it is named `planche-contact-selection-*.txt` |
+| Context menu (Nautilus): the entry only passes the selected paths to the graphical interface, through a temporary UTF-8 list file (`--paths-from`), and never generates anything itself | A command line is limited in length; nothing heavy may run inside Nautilus (a crash would take it down). The application deletes the list file once read, only if it is named `planche-contact-selection-*.txt` |
 | A selection of photos is expressed as `Config.only_files` (exact photos, POSIX paths relative to the input folder, the folder is not walked), not by an extra "include" filter | The folder-based `include_dirs` can only choose whole folders; a selection of three photos in a folder of three hundred needs an exact list. `--files-from FILE` exposes it on the command line |
-| The list of photo formats exists in 3 places: `portfolio/scanner.py` (reference), `nautilus-extension/` and `windows/shellext/planche_shellext.cpp` | The extension and the DLL cannot import the application; `tests/test_nautilus_extension.py` and `tests/test_windows_shellext.py` fail if the three lists drift apart |
-| Windows 11 first-level menu = sparse MSIX package (external location) signed with a self-signed certificate (`CN=Planche-Contact`), added to "Trusted People" by the registration script | Windows 11 only shows on the first level the entries of applications with a package identity. The private key stays on the build machine; only the `.cer` is shipped. Never change the CLSID (defined once, in `windows/build-shellext.ps1`) of a published version |
-| The classic registration (`*\shell`, `Directory\shell`, `ExplorerCommandHandler`) is made only if the package could not be registered | Otherwise the entry would appear twice in "Show more options". COM verbs have no limit on the number of selected items (the old per-item verbs stop at 15) |
-| The DLL of the package (`planche_shellext.dll`, built with `PC_HIDE_IN_CLASSIC_MENU`) hides itself when the classic menu calls it; the classic DLL never does | Windows lists an entry declared by a package both on the first level and under "Show more options" (confirmed on Windows 11 build 26300: no registry key, package only; no manifest switch found). A logging build (`build-shellext.ps1 -Probe`, branch `probe/legacy-menu`, never merged) showed that the same `IExplorerCommand` is called two ways: new menu = site offering only `IServiceProvider`/`IObjectWithSite`, `GetState(fOkToBeSlow=TRUE)` first; classic menu = site also offering `IOleWindow`/`IContextMenu`/`IContextMenu2`/`IContextMenu3`, `GetState(FALSE)` last. Both signs are required to hide, so that a change in Windows can only bring the copy back, never remove the first-level entry. Undocumented behaviour: if the second entry comes back after a Windows update, rebuild with `-Probe` and compare. The classic DLL must never hide itself: on Windows 10 it is the only entry |
-| `.ps1` and `.cmd` files under `windows/` stay pure ASCII (no byte order mark) | Windows PowerShell 5.1 reads a script without a byte order mark as ANSI. `installer.nsi` is the opposite: it keeps its byte order mark. `tests/test_windows_shellext.py` checks both |
+| The list of photo formats exists in 2 places: `portfolio/scanner.py` (reference) and `nautilus-extension/` | The extension cannot import the application; `tests/test_nautilus_extension.py` fails if the two lists drift apart |
 | A setting that the user changes routinely (e.g. the theme MODE) goes in the **main window**, never only in the advanced settings window | Reported by the user ("I can't see a theme choice"): the Light/Dark/Neutral/System menu had been put in the "Advanced settings" expander in the name of the "advanced separate from simple" principle, but a top-level visual setting is not "advanced" in the sense of the specification (which targeted rare/technical settings: margins, columns, caption fields...). Only the custom colors stayed there. One setting = one widget: the main menu feeds the Profile directly, no "advanced" duplicate to keep in sync. Another pitfall noted in passing: the "System" mode can NOT follow the OS theme for a JPEG/PDF sheet (still image, `resolve_theme()` called without `prefer_dark`, hence light) - only the HTML gallery does (CSS media query); the documentation claimed the opposite |
 | Never add variable-height content (collapsible section, growing settings grid) to the **main window**: anything bulky and secondary goes in a separate window, with scrolling content capped at the height of the screen | Reported by the user: the advanced section, unfolded in a `Gtk.Expander`, took the main window from about 1060 px to 1610 px in height - more than a screen - and sent the "Start generation"/"Quit" buttons out of view (the window deliberately has no default size, it takes that of its content). Making the WHOLE page scrollable would not have helped either: the action buttons would have stayed below the fold - the Generation tab is therefore split in two, a scrolling form (`self.form_scroll`, capped by `_apply_form_scroll_limits()`) and an always-visible bottom (buttons, status, progress, log). GTK4 pitfall: a classic on-demand scrollbar (`overlay_scrolling` false, `AUTOMATIC` policy) takes width from the content and makes a spurious HORIZONTAL scrollbar appear; the `ALWAYS` vertical policy makes it reserve this width (see `_configure_scroll_area()`, applied only if the content really exceeds the cap). Better to measure the actual window size (`get_height()` under Xvfb) before/after, on a small screen too (1280×600) |
 | A thumbnail does NOT fill its square cell: `PageLayout`/`CellLayout` give the cell (`photo_w` x `photo_h` = `thumb_size` x `thumb_size`), but the pasted image keeps its proportions (`Image.thumbnail`, e.g. 4:3) and may be smaller - never assume that the photo touches the edges of its cell | A caption placed below the CELL was therefore separated from a landscape photo by a gap of a quarter of a thumbnail (reported by the user). Fixed at drawing time, not in the layout engine (which does not know the real proportions of the images, only numbers): `contactsheet._thumb_offset()` shifts the thumbnail within its cell (placed against its caption for "below", stuck beneath it for "above", against it for "right"; horizontally according to the text alignment); with NO caption drawn, the photo is centered in its cell (it was stuck at the top left, hence a set of photos that looked shifted - see the line on centering). The deliberate photo/caption gap (`CAPTION_PHOTO_GAP_PX`) is, for its part, reserved by the engine, in addition to the text area - `cell.caption_w`/`caption_h` remain the text area alone, never gap included |
@@ -662,11 +615,7 @@ without knowing the reason):
 
 | Subject | Status |
 |---|---|
-| GTK4 colors different from the chosen Windows theme | **Inherent limitation**, not a bug: GTK4 uses its own theming system (Adwaita), independent of the OS's native theme. No simple fix is possible without a dedicated theming effort (querying the Windows API/registry and generating GTK CSS dynamically) |
-| SmartScreen warning ("Windows protected your PC") at installation | **No code fix possible**: requires a paid code-signing certificate (~€100-500/year) or the natural accumulation of reputation over time. The workaround procedure ("More info" then "Run anyway") is documented for the end user in `windows/README.md`, the user manual and the main `README.md` |
-| Windows Python version pinned to that of the latest gvsbuild release | External constraint, not a bug: if gvsbuild publishes a new version targeting another Python version, that new version will have to be installed (the script detects it and offers to install it automatically) |
-| Windows context menu (DLL, package, signature, registration) validated on Windows 11 (build 26300) only | Built with Visual Studio + Windows SDK and run by the maintainer: first-level entry shown once, the program opens. Not tested on Windows 10, nor the uninstaller of the entry. Also compiled with a cross-compiler (no warning) and checked by automatic tests. No entry on the background of a folder on Windows (it exists on Linux). The package is registered per user. No Nautilus entry in the AppImage |
-| Windows build not directly testable by Claude on a real machine | No direct access to a Windows machine — remains true for any future fix. That said, `makensis` + Wine (see §6) make it possible to compile and run a real NSIS installer in the Linux sandbox to reproduce/validate a logic fix before handing it over — several bugs (see history in `CHANGELOG.md`) were thus confirmed then fixed with certainty rather than by deduction. The port has since been **validated on a real Windows machine by the maintainer, with no apparent bug**, and published as an official release |
+| No Nautilus entry in the AppImage | The extension (`nautilus-extension/`) is installed by the `.deb` package into `/usr/share/nautilus-python/extensions/`; the AppImage does not include it |
 
 ---
 
@@ -684,7 +633,3 @@ without knowing the reason):
   section of the graphical interface).
 - Additional export formats.
 - More advanced PDF customization.
-- *(Optional, if budget allows)* Code-signing certificate to remove the
-  SmartScreen warning under Windows.
-- *(Optional, major effort)* Integration of the native Windows
-  theme/accent color into the GTK4 rendering.

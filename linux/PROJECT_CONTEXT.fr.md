@@ -4,7 +4,8 @@
 
 Ce document sert de référence technique complète pour quiconque (humain ou
 IA) reprend ce projet. Il couvre l'ensemble du projet : le moteur commun,
-l'interface graphique, et les deux portages (Linux et Windows).
+l'interface graphique, et l'empaquetage Linux. La version Windows est un
+projet séparé, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (voir §4.3).
 
 ---
 
@@ -27,8 +28,11 @@ Deux façons de l'utiliser :
 Formats de photos pris en charge : JPEG, PNG, TIFF, BMP, WEBP, HEIC/HEIF, et
 RAW (CR2, CR3, NEF, DNG, ARW).
 
-Plateformes : Linux (Debian/Ubuntu, paquet `.deb`) et Windows 10/11 (portable
-`.zip` ou installeur `.exe`) — même code source, packaging séparé.
+Plateformes : Linux (Debian/Ubuntu, paquet `.deb`, et AppImage pour toute
+distribution). **Windows** a son propre projet,
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (un moteur en Rust, une fenêtre
+native WinUI 3), qui fait les mêmes planches à partir des mêmes réglages et
+des mêmes textes : voir §4.3.
 
 ---
 
@@ -39,16 +43,15 @@ Plateformes : Linux (Debian/Ubuntu, paquet `.deb`) et Windows 10/11 (portable
 Le projet est structuré en **deux couches strictement séparées** :
 
 1. **Le moteur (`portfolio/`)** : 100 % Python pur, aucune dépendance à
-   l'interface graphique. Utilisable seul en CLI. C'est cette couche qui est
-   *entièrement partagée* entre Linux et Windows, sans aucune adaptation.
+   l'interface graphique. Utilisable seul en CLI. Elle sert de référence au
+   moteur de la version Windows, un projet séparé (voir §4.3).
 2. **L'interface graphique (`planche-contact-gtk.py`)** : GTK4 (PyGObject),
    un seul fichier. Elle appelle le moteur soit en l'import direct (aperçus),
    soit en sous-processus (génération, pour ne jamais geler l'interface).
 
-Le packaging (`.deb` d'un côté, `.exe`/`.zip` de l'autre) est la **seule**
-partie réellement dupliquée entre les deux plateformes — et encore, les deux
-scripts de build suivent la même logique (gestion de version, confirmation
-interactive, options `-Major/-Minor/-Patch`).
+Le packaging est propre à chaque format de ce dépôt : `build-deb.sh`
+(`.deb`) et `build-appimage.sh` (AppImage). Le packaging Windows appartient au
+dépôt `planche-contact-windows`.
 
 ### 2.2 Le moteur (`portfolio/`)
 
@@ -83,8 +86,7 @@ Composants principaux :
 - **Sélecteur de dossier personnalisé** (`_choose_folder`) : entièrement
   construit à la main (`Gtk.DirectoryList` + `Gtk.FilterListModel` +
   `Gtk.CustomFilter`), pas la boîte de dialogue native (peu fiable selon
-  les systèmes). Barre latérale (dossier personnel, signets GTK sur Linux,
-  liste des lecteurs sous Windows), fil d'Ariane cliquable, champ de
+  les systèmes). Barre latérale (dossier personnel, signets GTK), fil d'Ariane cliquable, champ de
   saisie directe de chemin (utile pour les partages réseau), panneau
   d'aperçu avec pagination.
 - **`FolderPreviewController`** : classe réutilisable pour l'aperçu à
@@ -95,16 +97,14 @@ Composants principaux :
   `subprocess.Popen`, lit stdout ligne à ligne pour la barre de
   progression et le journal.
 - **Menu "Afficher les résultats"** : ouvre chaque livrable avec
-  l'application par défaut du système (`Gio.AppInfo` sur Linux/macOS,
-  `os.startfile()` sur Windows), avec fenêtre d'avertissement claire si
+  l'application par défaut du système (`Gio.AppInfo`), avec fenêtre d'avertissement claire si
   aucune application n'est configurée. Les planches contact ouvrent le
   **dossier** `planches/` (gestionnaire de fichiers), pas un fichier
   individuel — comportement identique quel que soit le nombre de planches
   générées, contrairement à l'ancienne approche (visionneuse multi-images
   avec repli sur la première planche seule).
 - **`glib_idle_add()`** : enveloppe autour de `GLib.idle_add()` tolérante à
-  deux conventions d'appel différentes selon la plateforme/le binding (voir
-  §6, bug PyGObject/Windows).
+  deux conventions d'appel différentes selon le binding PyGObject.
 - **Sélecteur de langue** : dans un dialogue **Préférences** (`_open_preferences()`), accessible via le bouton menu (icône hamburger,
   `open-menu-symbolic`) de la barre de titre — **pas** dans l'onglet À
   propos, qui reste volontairement purement informatif (version, licence,
@@ -173,14 +173,13 @@ Composants principaux :
 ## 3. Arborescence
 
 ```
-planche-contact/
-├── planche-contact-gtk.py          # Interface GTK4 (commune Linux/Windows)
+planche-contact-linux/
+├── planche-contact-gtk.py          # Interface GTK4
 ├── planche-contact-gtk             # Wrapper de lancement (Linux)
 ├── build-deb.sh                    # Build du paquet .deb (Linux)
 ├── build-appimage.sh               # Build de l'AppImage (Linux, toutes distributions ; utilise quick-sharun d'Anylinux-AppImages, empreinte SHA-256 vérifiée)
-├── build-windows.ps1               # Relais racine -> windows/build-windows.ps1
 │
-├── portfolio/                      # Moteur, 100 % partagé
+├── portfolio/                      # Moteur
 │   ├── __init__.py
 │   ├── config.py
 │   ├── scanner.py
@@ -209,43 +208,6 @@ planche-contact/
 │   ├── postinst                    # Vérifie l'environnement Python embarqué à l'installation
 │   └── postrm
 │
-├── windows/                        # Empaquetage Windows uniquement
-│   ├── build-windows.ps1           # Script de build réel
-│   ├── planche-contact.spec        # Config PyInstaller (embarque GTK4 + gi.overrides)
-│   ├── installer.nsi               # Script NSIS (installeur .exe)
-│   ├── build-shellext.ps1          # Construit le menu contextuel de l'Explorateur (appelé par build-windows.ps1)
-│   ├── shellext/                   # DLL C++ (IExplorerCommand), manifeste MSIX partiel, scripts (dés)enregistrement
-│   ├── README.md                   # Prérequis, dépannage, détail du pipeline (anglais)
-│   └── README.fr.md                # Version française du précédent
-│
-├── metainfo/
-│   └── planche-contact.metainfo.xml # Métadonnées AppStream (App Center, PackageKit)
-│
-├── docs/
-│   ├── planche-contact-manual.html    # Manuel utilisateur complet (français, référence)
-│   ├── planche-contact-manual.en.html
-│   ├── planche-contact-manual.de.html
-│   └── planche-contact-manual.es.html
-├── screenshots/
-│   └── application-icon.png        # Source de l'icône (convertie par chaque script de build)
-│
-├── requirements.txt
-├── VERSION                         # Numéro de version unique, partagé par les deux scripts de build
-├── README.md                       # Anglais (par défaut) ; version française : README.fr.md
-├── README.fr.md
-├── CHANGELOG.md                    # Anglais (par défaut) ; version française : CHANGELOG.fr.md
-├── CHANGELOG.fr.md
-├── CONTRIBUTING.md                 # Anglais (par défaut) ; version française : CONTRIBUTING.fr.md
-├── CONTRIBUTING.fr.md
-├── LICENSE                         # GNU GPL v3
-├── CODE_OF_CONDUCT.md              # Contributor Covenant 3.0 (CC BY-SA 4.0) ; version française : CODE_OF_CONDUCT.fr.md
-├── CODE_OF_CONDUCT.fr.md
-├── SECURITY.md                     # Politique de sécurité (anglais, par défaut) ; version française : SECURITY.fr.md
-├── SECURITY.fr.md
-├── PROJECT_CONTEXT.md              # Version anglaise de ce fichier
-└── PROJECT_CONTEXT.fr.md           # Ce fichier (version française)
-```
-
 **Note** : `docs/screenshots/` n'existe plus depuis longtemps (retiré du
 dépôt), il ne faut plus le mentionner comme faisant partie de
 l'arborescence. `portfolio/Utilisation` a été corrigé (seul `--background`
@@ -264,7 +226,7 @@ bel et bien dans `portfolio.py` actuel).
 | reportlab | ≥ 4.0 | Génération PDF |
 | rawpy | ≥ 2.24 | Décodage RAW (bundle LibRaw). Optionnel : sans lui, les RAW sont ignorés avec un avertissement |
 | exifread | ≥ 3.0 | Lecture EXIF des fichiers RAW (PIL ne le sait pas faire) |
-| PyGObject (`gi`) | — | Liaisons GTK4. Non installable de façon fiable via pip : paquet système sur Linux (`python3-gi`), roues gvsbuild sur Windows |
+| PyGObject (`gi`) | — | Liaisons GTK4. Non installable de façon fiable via pip : paquet système (`python3-gi`) |
 
 ### 4.2 Spécifiques Linux
 
@@ -273,18 +235,27 @@ bel et bien dans `portfolio.py` actuel).
 - `python3-exifread` (apt) + `rawpy` (pip) installés automatiquement dans le venv embarqué par `build-deb.sh`
 - `metainfo/planche-contact.metainfo.xml` (métadonnées AppStream), installé par `build-deb.sh` dans `/usr/share/metainfo/` — nécessaire pour qu'App Center (PackageKit + AppStream, depuis Ubuntu 26.04) reconnaisse pleinement le paquet (taille, description enrichie) au lieu de se limiter au `.desktop`
 
-### 4.3 Spécifiques Windows
+### 4.3 La version Windows (projet séparé)
 
-- Python **doit correspondre exactement** à la version ciblée par la
-  dernière publication gvsbuild (actuellement Python 3.14 — voir §6, cette
-  contrainte évolue à chaque nouvelle publication de gvsbuild)
-- [gvsbuild](https://github.com/wingtk/gvsbuild) : pile GTK4 précompilée
-  pour Windows (téléchargée et installée automatiquement dans `C:\gtk` par
-  `build-windows.ps1` si absente)
-- PyInstaller (gèle l'application en `.exe`)
-- NSIS (génère l'installeur `.exe` — facultatif, sinon seule la version
-  portable `.zip` est produite)
-- winget (utilisé pour l'installation automatique de NSIS/Python si absents)
+La version Windows vit dans son propre dépôt,
+[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) : un moteur en Rust (une réécriture, règle
+pour règle, de `portfolio/`), une fenêtre native (C#, WinUI 3), une entrée
+dans le menu de l'Explorateur de fichiers et un installeur par utilisateur.
+Elle faisait partie de ce dépôt jusqu'à la version 5.3.0 (l'historique reste
+dans `CHANGELOG.fr.md`).
+
+Ce que les deux projets partagent, et ce qu'il faut faire quand ce dépôt
+change :
+
+- **Les résultats** : mêmes gabarits, légendes, thèmes, filigrane, profils,
+  PDF, galerie HTML et CSV. Un changement de comportement du moteur
+  (`portfolio/`) est reporté à la main dans le moteur Windows.
+- **Les textes** : `portfolio/locales/*.py` sont copiés tels quels dans le
+  dépôt Windows. Un texte nouveau ou modifié y est copié aussi.
+- **Le fichier de réglages** (`~/.config/planche-contact/settings.json` sous
+  Linux) a les mêmes clés sur les deux systèmes.
+- **Les manuels** (`docs/`) existent dans les mêmes quatre langues ; chaque
+  projet a le sien, celui de Windows décrivant la fenêtre Windows.
 
 ---
 
@@ -293,13 +264,9 @@ bel et bien dans `portfolio.py` actuel).
 - **Langue** : identifiants de code (variables, fonctions, classes) et
   commentaires de code (docstrings et commentaires du JavaScript/CSS
   embarqué dans la galerie HTML compris) en anglais (les scripts de construction et
-  de packaging — `build-deb.sh`, `build-appimage.sh`, `build-windows.ps1`,
+  de packaging — `build-deb.sh`, `build-appimage.sh`,
   `debian/postinst` — sont entièrement en anglais, messages compris, et leurs
-  questions de confirmation attendent `y` (`[y/N]`) ; les commentaires de
-  `windows/installer.nsi` et de `windows/planche-contact.spec` sont aussi en
-  anglais, et l'installeur Windows lui-même parle les quatre langues du
-  programme, l'anglais servant de repli quand Windows est dans une autre
-  langue) ; chaînes visibles par
+  questions de confirmation attendent `y` (`[y/N]`)) ; chaînes visibles par
   l'utilisateur dans l'interface et les messages via `portfolio/locales/`
   (anglais, français, allemand, espagnol — `en.py` doit rester complet,
   l'anglais étant la langue de repli). La documentation (fichiers `.md`)
@@ -343,12 +310,11 @@ bel et bien dans `portfolio.py` actuel).
   l'identité réelle du fichier via `os.path.samefile()`, jamais une
   comparaison textuelle (`Path.resolve()` + `relative_to()`/`==`). Un même
   dossier physique peut avoir plusieurs représentations textuelles
-  différentes selon le chemin emprunté — un lecteur réseau mappé
-  (`Z:\photos`) et son équivalent en chemin UNC
-  (`\\serveur\partage\photos`) sous Windows en sont l'exemple le plus
-  courant. `Path.resolve()` ne les unifie pas, contrairement à
-  `os.path.samefile()` (voir `CHANGELOG.fr.md`, bug de récursivité sous
-  Windows). `os.path.samefile()` fait un appel système par comparaison :
+  différentes selon le chemin emprunté — un même dossier monté à deux
+  endroits (montage « bind », partage réseau monté deux fois) en est un
+  exemple. `Path.resolve()` ne les unifie pas, contrairement à
+  `os.path.samefile()` (voir `CHANGELOG.fr.md`, bug de récursivité rencontré
+  d'abord sous Windows). `os.path.samefile()` fait un appel système par comparaison :
   toujours borner la remontée des dossiers parents (paramètre `boundary`
   de `_is_within()` dans `scanner.py`) plutôt que de remonter jusqu'à la
   racine du système de fichiers à chaque fichier — sensible sur un
@@ -506,8 +472,8 @@ bel et bien dans `portfolio.py` actuel).
   revérifié qu'un navigateur peut lire un fichier voisin en `file://`.
 - **Filigrane** : toujours via `utils.apply_watermark()` — fonction
   unique, jamais de logique de filigrane dupliquée localement.
-- **Compatibilité GTK/Windows** : pattern défensif systématique pour les
-  appels PyGObject sensibles à la plateforme :
+- **Compatibilité PyGObject** : pattern défensif pour les
+  appels PyGObject sensibles au binding :
   ```python
   try:
       GLib.idle_add(fonction, *args)          # forme pythonique attendue
@@ -560,7 +526,7 @@ bel et bien dans `portfolio.py` actuel).
   source ; `en.py`/`de.py`/`es.py` doivent toujours avoir exactement le
   même jeu de clés — vérifié explicitement en test), pas gettext/.po/.mo
   — choix délibéré pour éviter une étape de compilation et une dépendance
-  supplémentaire à empaqueter dans le `.deb`/l'installeur Windows.
+  supplémentaire à empaqueter dans le `.deb`/l'AppImage.
   Nouvelle chaîne visible par l'utilisateur = nouvelle clé dans les 4
   fichiers de `locales/`, jamais de texte en dur dans
   `planche-contact-gtk.py`. Un changement de langue ne prend effet qu'au
@@ -620,26 +586,15 @@ en cause sans en connaître la raison) :
 | Une seule fonction de filigrane (`utils.apply_watermark`) | Il en existait 3 versions différentes à l'origine (planches, galerie, une inutilisée), avec un vrai bug d'angle inversé entre deux d'entre elles |
 | Une seule passe de décodage pour la galerie HTML | La vignette et l'image "pleine taille" étaient auparavant décodées deux fois séparément — gain de performance significatif |
 | Aperçu RAW : miniature embarquée préférée au dématriçage complet | Le dématriçage complet est lent ; l'aperçu JPEG intégré par l'appareil photo suffit pour vignettes/aperçus |
-| Police embarquée avec le projet (`portfolio/fonts/`) | Dépendre d'un chemin système deviné (ex: `C:/Windows/Fonts/arial.ttf`) pouvait échouer silencieusement et retomber sur la police minuscule de Pillow |
-| Menu contextuel (Nautilus, Explorateur Windows) : l'entrée ne fait que transmettre les chemins sélectionnés à l'interface graphique, par un fichier de liste UTF-8 temporaire (`--paths-from`), et ne génère jamais rien elle-même | Une ligne de commande est limitée (environ 32 000 caractères sous Windows) ; rien de lourd ne doit tourner dans Nautilus ou l'Explorateur (un plantage les emporterait). L'application supprime le fichier de liste une fois lu, seulement s'il se nomme `planche-contact-selection-*.txt` |
+| Police embarquée avec le projet (`portfolio/fonts/`) | Dépendre d'un chemin système deviné (ex: `/usr/share/fonts/...`) pouvait échouer silencieusement et retomber sur la police minuscule de Pillow |
+| Menu contextuel (Nautilus) : l'entrée ne fait que transmettre les chemins sélectionnés à l'interface graphique, par un fichier de liste UTF-8 temporaire (`--paths-from`), et ne génère jamais rien elle-même | Une ligne de commande a une longueur limitée ; rien de lourd ne doit tourner dans Nautilus (un plantage l'emporterait). L'application supprime le fichier de liste une fois lu, seulement s'il se nomme `planche-contact-selection-*.txt` |
 | Une sélection de photos s'exprime par `Config.only_files` (photos exactes, chemins POSIX relatifs au dossier d'entrée, le dossier n'est pas parcouru), pas par un filtre « include » de plus | `include_dirs`, fondé sur les dossiers, ne sait choisir que des dossiers entiers ; trois photos choisies dans un dossier de trois cents demandent une liste exacte. `--files-from FICHIER` l'expose en ligne de commande |
-| La liste des formats de photo existe en 3 endroits : `portfolio/scanner.py` (référence), `nautilus-extension/` et `windows/shellext/planche_shellext.cpp` | L'extension et la DLL ne peuvent pas importer l'application ; `tests/test_nautilus_extension.py` et `tests/test_windows_shellext.py` échouent si les trois listes divergent |
-| Menu de premier niveau de Windows 11 = paquet MSIX partiel (emplacement externe) signé avec un certificat auto-signé (`CN=Planche-Contact`), ajouté aux « Personnes de confiance » par le script d'enregistrement | Windows 11 n'affiche au premier niveau que les entrées d'applications ayant une identité de paquet. La clé privée reste sur la machine de construction ; seul le `.cer` est distribué. Ne jamais changer le CLSID (défini une seule fois, dans `windows/build-shellext.ps1`) d'une version publiée |
-| L'enregistrement classique (`*\shell`, `Directory\shell`, `ExplorerCommandHandler`) n'est fait que si le paquet n'a pas pu être enregistré | Sinon l'entrée apparaîtrait deux fois sous « Afficher plus d'options ». Les verbes COM n'ont pas de limite de nombre d'éléments sélectionnés (les anciens verbes par élément s'arrêtent à 15) |
-| La DLL du paquet (`planche_shellext.dll`, construite avec `PC_HIDE_IN_CLASSIC_MENU`) se masque quand l'ancien menu l'appelle ; la DLL classique ne le fait jamais | Windows liste une entrée déclarée par un paquet à la fois au premier niveau et sous « Afficher plus d'options » (confirmé sous Windows 11 build 26300 : aucune clé de registre, paquet seul ; aucun interrupteur de manifeste trouvé). Une construction qui journalise (`build-shellext.ps1 -Probe`, branche `probe/legacy-menu`, jamais fusionnée) a montré que le même `IExplorerCommand` est appelé de deux façons : nouveau menu = site n'offrant que `IServiceProvider`/`IObjectWithSite`, `GetState(fOkToBeSlow=TRUE)` en premier ; ancien menu = site offrant aussi `IOleWindow`/`IContextMenu`/`IContextMenu2`/`IContextMenu3`, `GetState(FALSE)` en dernier. Les deux signes sont exigés pour se masquer, afin qu'un changement de Windows ne puisse que faire revenir la copie, jamais supprimer l'entrée du premier niveau. Comportement non documenté : si la seconde entrée revient après une mise à jour de Windows, reconstruire avec `-Probe` et comparer. La DLL classique ne doit jamais se masquer : sous Windows 10, c'est la seule entrée |
-| Les fichiers `.ps1` et `.cmd` de `windows/` restent en ASCII pur (sans marque d'ordre des octets) | Windows PowerShell 5.1 lit un script sans marque d'ordre des octets comme de l'ANSI. `installer.nsi` est l'inverse : il garde sa marque. `tests/test_windows_shellext.py` vérifie les deux |
+| La liste des formats de photo existe en 2 endroits : `portfolio/scanner.py` (référence) et `nautilus-extension/` | L'extension ne peut pas importer l'application ; `tests/test_nautilus_extension.py` échoue si les deux listes divergent |
 | Fenêtre principale : taille naturelle minimale, pas de taille forcée | Demande explicite : s'ouvrir aussi petite que possible tout en restant redimensionnable |
-| Portage Windows : même code source, pas de fork | Le moteur est déjà 100 % portable ; dupliquer aurait doublé la charge de maintenance pour un gain nul |
-| `--run-cli` : l'exe gelé se relance lui-même en mode CLI | Dans un exécutable gelé, `sys.executable` pointe vers l'exe lui-même, pas vers un interpréteur Python générique capable d'exécuter `portfolio.py` comme un script séparé |
-| `multiprocessing.freeze_support()` appelé **avant** `import gi` | Double effet : (1) empêche les workers de `ProcessPoolExecutor` de planter avec "Option inconnue --multiprocessing-fork", (2) leur évite de charger inutilement toute la pile GTK4 (gain de performance sur Windows) |
-| `gi.overrides` embarqué explicitement (`collect_submodules`) dans le `.spec` | PyInstaller ne détecte pas ces modules automatiquement (chargés dynamiquement par PyGObject, jamais par un `import` explicite visible) ; sans eux, plusieurs API GTK/GLib retombent sur leur signature C brute, plus stricte |
-| `contents_directory='.'` dans le `.spec` PyInstaller | PyInstaller 6+ place par défaut tout dans un sous-dossier `_internal/` ; le code de démarrage Windows s'attend à trouver les DLL/typelibs directement à côté de l'exécutable |
 | Dépôt renommé `planche-contact-linux` → `planche-contact` | Le projet n'est plus Linux-only depuis le portage Windows |
+| La partie Windows (empaquetage et code propre à Windows) a été retirée de ce dépôt (2026-11-30) : `windows/`, `build-windows.ps1`, le code de démarrage PyInstaller et `--run-cli`, `os.startfile()`, la liste des lecteurs du sélecteur de dossier, le chemin de police Windows | La version Windows se fait dans `planche-contact-windows` ; garder ici un ancien build Windows donnerait deux programmes Windows différents. L'historique jusqu'à 5.3.0 reste dans `CHANGELOG.fr.md` |
 | Dépôt renommé à nouveau `planche-contact` → `planche-contact-linux` (2026-11-27) | La version Windows native (moteur Rust, fenêtre C# WinUI 3) a son propre dépôt, `planche-contact-windows`, comme Convert images |
-| `windows/build-windows.ps1` + relais à la racine | Symétrie avec `build-deb.sh` (lancement depuis la racine) sans dupliquer la logique de build elle-même |
 | `fpm` (`build-deb.sh`) : scripts de maintenance via `--after-install`/`--after-remove`, jamais un dossier `DEBIAN/` dans les sources `-C` | Contrairement à `dpkg-deb --build` natif, `fpm` ne traite jamais spécialement un dossier nommé `DEBIAN/` parmi ses sources : un tel dossier finit comme contenu de données inerte (installé tel quel sur la machine cible), jamais reconnu comme scripts de maintenance ni exécuté par dpkg |
-| `IntFmt` NSIS : toujours le style printf (`"0x%X"`), jamais la syntaxe mnémonique (`"0xX"`) | `"0xX"` est documentée sur le wiki NSIS (valable en NSIS 2.x) mais ne convertit plus rien en NSIS 3.x — elle retourne la chaîne littérale inchangée, faisant silencieusement échouer tout `WriteRegDWORD` qui en dépend (ex : `EstimatedSize`, repli à 0) |
-| `makensis` + Wine installables via `apt` dans le bac à sable Linux de Claude | Permet de **compiler ET exécuter** un vrai installeur NSIS pour reproduire/valider un bug Windows sans accès à une machine Windows réelle. Nécessite `nsis` (paquet universe), et pour un installeur NSIS 32 bits par défaut : `dpkg --add-architecture i386` + `wine32:i386` (le simple `wine64` ne suffit pas). Les écritures registre sont vérifiables avec `wine reg query`. Ne remplace pas un vrai test utilisateur (thème visuel, UAC réel, etc.) mais permet de confirmer/infirmer un correctif de logique avant de le transmettre |
 | GTK4 + Xvfb installables via `apt` dans le bac à sable Linux de Claude | Permet d'**exécuter réellement** `planche-contact-gtk.py` (pas juste vérifier sa syntaxe) : `apt-get install gir1.2-gtk-4.0 python3-gi`, puis `Xvfb :99 & DISPLAY=:99 python3 script.py`. Piloter l'appli par introspection directe des widgets (`app.win`, `app.run_button.get_label()`, `dropdown.set_selected(i)`...) via `GLib.timeout_add()` après `app.connect("activate", ...)`, plutôt qu'un outil d'automatisation UI dédié. **Xvfb ne survit jamais entre deux appels d'outil séparés** (comme les serveurs HTTP de test) : démarrer Xvfb et lancer le script Python dans la **même** commande shell, jamais deux commandes séparées (`xvfb-run -a cmd...` gère ça automatiquement, préférable à un `Xvfb &` manuel) |
 | Environnement de test GTK4 : `python3.12` + `gir1.2-gtk-4.0` spécifiquement, pas le `python3` par défaut du bac à sable | L'extension compilée de PyGObject (`_gi.cpython-312-*.so`) ne correspond qu'à Python 3.12 dans cet environnement (le `python3` par défaut est 3.13 → `ImportError` sur `gi`) ; et le typelib `Gtk-4.0` nécessite le paquet `gir1.2-gtk-4.0` en plus de `libgtk-4-1` (sinon `ValueError: Namespace Gtk not available`). Installer aussi les dépendances du moteur pour cet interpréteur spécifique (`python3.12 -m pip install --break-system-packages Pillow reportlab exifread numpy pytest`) |
 | Tout script de test qui pilote `planche-contact-gtk.py` doit lui-même garder TOUT code à effet de bord (instanciation de `Gtk.Application`, création de fichiers...) sous `if __name__ == "__main__":` | `ThumbnailGenerator.generate_parallel()` utilise `multiprocessing` en contexte `spawn`, qui **réexécute le script lanceur entier** dans chaque processus worker (sous le nom de module `__mp_main__`, pas `__main__` — donc un `if __name__ == "__main__":` correctement placé protège bien le code qu'il entoure). Un script de test dont le code de préparation (ex: `app = PlancheContactGTK()`, création de photos de test) est en dehors de ce garde se retrouve réexécuté par chaque worker, provoquant des blocages/une récursion en cascade (observé : un script de test provoquant un blocage de plusieurs minutes, diagnostiqué comme ce bug de harnais de test, pas un bug produit) |
@@ -665,11 +620,7 @@ en cause sans en connaître la raison) :
 
 | Sujet | État |
 |---|---|
-| Couleurs GTK4 différentes du thème Windows choisi | **Limitation inhérente**, pas un bug : GTK4 utilise son propre système de thème (Adwaita), indépendant du thème natif de l'OS. Aucune correction simple possible sans un chantier de theming dédié (interroger l'API/le registre Windows et générer du CSS GTK dynamiquement) |
-| Avertissement SmartScreen ("Windows a protégé votre PC") à l'installation | **Pas de correctif de code possible** : nécessite un certificat de signature de code payant (~100-500 €/an) ou l'accumulation naturelle de réputation avec le temps. La procédure de contournement (« Informations complémentaires » puis « Exécuter quand même ») est documentée pour l'utilisateur final dans `windows/README.fr.md`, le manuel utilisateur et le `README.fr.md` principal |
-| Version Python Windows figée sur celle de la dernière publication gvsbuild | Contrainte externe, pas un bug : si gvsbuild publie une nouvelle version ciblant une autre version de Python, il faudra installer cette nouvelle version (le script la détecte et propose de l'installer automatiquement) |
-| Menu contextuel Windows (DLL, paquet, signature, enregistrement) validé sous Windows 11 (build 26300) seulement | Construit avec Visual Studio + SDK Windows et exécuté par le mainteneur : entrée du premier niveau affichée une fois, le programme s'ouvre. Non testé sous Windows 10, ni le désinstalleur de l'entrée. Aussi compilé avec un compilateur croisé (sans avertissement) et vérifié par des tests automatiques. Pas d'entrée sur le fond d'un dossier sous Windows (elle existe sous Linux). Le paquet est enregistré par utilisateur. Pas d'entrée Nautilus dans l'AppImage |
-| Build Windows non testable directement par Claude sur machine réelle | Aucun accès direct à une machine Windows — reste vrai pour tout futur correctif. Cela dit, `makensis` + Wine (voir §6) permettent de compiler et d'exécuter un vrai installeur NSIS dans le bac à sable Linux pour reproduire/valider un correctif de logique avant transmission — plusieurs bugs (voir historique dans `CHANGELOG.fr.md`) ont ainsi été confirmés puis corrigés avec certitude plutôt que par déduction. Le portage a depuis été **validé sur machine Windows réelle par le mainteneur, sans bug apparent**, et publié comme release officielle |
+| Pas d'entrée Nautilus dans l'AppImage | L'extension (`nautilus-extension/`) est installée par le paquet `.deb` dans `/usr/share/nautilus-python/extensions/` ; l'AppImage ne l'inclut pas |
 
 ---
 
@@ -687,7 +638,3 @@ en cause sans en connaître la raison) :
   avancée de l'interface graphique).
 - Formats d'export supplémentaires.
 - Personnalisation PDF plus poussée.
-- *(Optionnel, si budget)* Certificat de signature de code pour supprimer
-  l'avertissement SmartScreen sous Windows.
-- *(Optionnel, chantier important)* Intégration du thème natif
-  Windows/couleur d'accent dans le rendu GTK4.

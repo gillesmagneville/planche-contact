@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Opening Planche-Contact from a context menu (Nautilus, Windows Explorer) on a
+Opening Planche-Contact from a context menu (Nautilus) on a
 folder or on a selection of photos.
 
 - portfolio.launch: the paths received (command line, --paths-from list file)
