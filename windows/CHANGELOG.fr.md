@@ -36,6 +36,9 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   (« Afficher plus d'options » sous Windows 11). L'entrée se cache dans
   « Afficher plus d'options », où Windows la liste aussi, pour n'apparaître
   qu'une fois. L'installeur ne lance plus aucun script PowerShell.
+- Le PDF embarque ses polices (DejaVu, réduites aux caractères utilisés,
+  quelques kilo-octets) : Acrobat disait ne pas pouvoir trouver ni créer
+  DejaVuSans-Bold.
 - L'installeur propose de désinstaller lui-même la version précédente pour
   Windows (fenêtre GTK), au lieu de seulement demander de le faire.
 - L'onglet Génération a l'agencement de la fenêtre Linux : libellés à gauche

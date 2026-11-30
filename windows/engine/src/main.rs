@@ -22,6 +22,7 @@
 mod captions;
 mod contactsheet;
 mod events;
+mod fontsubset;
 mod gallery;
 mod i18n;
 mod imaging;

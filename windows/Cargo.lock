@@ -455,6 +455,7 @@ dependencies = [
  "image",
  "jpeg-decoder",
  "kamadak-exif",
+ "miniz_oxide 0.8.9",
  "rayon",
  "rsraw-sys",
  "serde",

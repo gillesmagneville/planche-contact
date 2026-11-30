@@ -16,6 +16,8 @@ base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "tiff", "bmp", "gif", "webp"] }
 jpeg-decoder = { version = "0.3", default-features = false }
+# Compression of the fonts embedded in the PDF (already used by the PNG decoder).
+miniz_oxide = "0.8"
 kamadak-exif = "0.6"
 rayon = "1.10"
 # Bundled LibRaw (RAW decoding and embedded previews), see vendor/README.md

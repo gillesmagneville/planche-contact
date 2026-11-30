@@ -8,7 +8,9 @@
 //! at 1 pixel = 1 point with a 12-point margin, as in the Linux version.
 //! The texts use the DejaVu fonts by glyph number (Type 0 fonts, Identity-H
 //! encoding) with a ToUnicode table, so that any character copies right.
-//! The fonts are not embedded: the text is never drawn, only selected.
+//! The fonts are embedded, cut down to the glyphs used (fontsubset.rs): the
+//! text is never drawn, only selected, but a reader that cannot find a font
+//! says so (Acrobat: "cannot find or create the font DejaVuSans-Bold").
 
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -160,8 +162,17 @@ fn tounicode(used: &BTreeMap<u16, char>) -> String {
     cmap
 }
 
-fn write_font(w: &mut Writer, id: usize, font: &PdfFont, name: &str) {
+fn write_font(w: &mut Writer, id: usize, font: &PdfFont, name: &str, bold: bool) {
     let (descriptor, cid, cmap) = (w.reserve(), w.reserve(), w.reserve());
+    // The embedded subset: its name carries a tag of six capitals (ISO
+    // 32000-1, 9.6.4), one per font.
+    let name = format!("{}+{name}", if bold { "PCSUBB" } else { "PCSUBA" });
+    let file = crate::fontsubset::subset(font_bytes(bold), font.used.keys().copied()).map(|data| {
+        let file = w.reserve();
+        let packed = miniz_oxide::deflate::compress_to_vec_zlib(&data, 9);
+        w.stream(file, &format!("/Length1 {} /Filter /FlateDecode", data.len()), &packed);
+        format!(" /FontFile2 {file} 0 R")
+    });
     let widths: String = font.used.keys().map(|g| format!("{g} [{}]", font.width_1000(*g))).collect::<Vec<_>>().join(" ");
     w.object(id, &format!(
         "<< /Type /Font /Subtype /Type0 /BaseFont /{name} /Encoding /Identity-H \
@@ -176,7 +187,8 @@ fn write_font(w: &mut Writer, id: usize, font: &PdfFont, name: &str) {
     let descent = font.scaled(font.face.descent_unscaled());
     w.object(descriptor, &format!(
         "<< /Type /FontDescriptor /FontName /{name} /Flags 32 /FontBBox [-1021 -463 1793 1232] \
-         /ItalicAngle 0 /Ascent {ascent} /Descent {descent} /CapHeight 729 /StemV 80 >>"
+         /ItalicAngle 0 /Ascent {ascent} /Descent {descent} /CapHeight 729 /StemV 80{} >>",
+        file.unwrap_or_default()
     ));
     w.stream(cmap, "", tounicode(&font.used).as_bytes());
 }
@@ -254,8 +266,8 @@ pub fn create_pdf(sheets: &[PathBuf], output: &Path, text_runs: &std::collection
     w.object(pages, &format!("<< /Type /Pages /Kids [{kids_text}] /Count {} >>", kids.len()));
     w.object(catalog, &format!("<< /Type /Catalog /Pages {pages} 0 R >>"));
     w.object(info, &format!("<< /Title {} /Producer {} >>", literal("Portfolio"), literal("Planche-Contact")));
-    write_font(&mut w, regular_id, &fonts[0], "DejaVuSans");
-    write_font(&mut w, bold_id, &fonts[1], "DejaVuSans-Bold");
+    write_font(&mut w, regular_id, &fonts[0], "DejaVuSans", false);
+    write_font(&mut w, bold_id, &fonts[1], "DejaVuSans-Bold", true);
 
     std::fs::write(output, w.finish(catalog, info)).map_err(|e| e.to_string())?;
     crate::log::info(&crate::t!("engine.log_pdf_created", path = output.display()));
@@ -285,6 +297,11 @@ mod tests {
         assert!(text.contains("3 Tr"));
         assert!(text.contains("<00C9>"), "É in the ToUnicode table");
         assert!(text.contains("/Count 1"));
+        assert_eq!(text.matches("/FontFile2 ").count(), 2, "both fonts embedded");
+        assert!(text.contains("/BaseFont /PCSUBB+DejaVuSans-Bold"));
+        if let Some(keep) = std::env::var_os("PC_KEEP_PDF") {
+            std::fs::copy(&output, keep).unwrap();
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
