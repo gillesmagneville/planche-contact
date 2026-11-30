@@ -1,60 +1,143 @@
 #!/bin/sh
 set -e
 
+# --- Nautilus context menu ----------------------------------------------------
+# Restarts Nautilus if it is running, so that the "Open in Planche-Contact"
+# entry disappears at once, as it appeared at once at installation (see
+# postinst). Nautilus keeps the Python extension it has already loaded until it
+# restarts: without this, the entry would stay in the menu and do nothing until
+# the next login. Only on removal (not on an upgrade, whose postinst restarts
+# Nautilus anyway), and only when nautilus-python (python3-nautilus) is
+# installed: without it, the extension was never loaded and restarting Nautilus
+# would change nothing.
+# BEGIN nautilus-restart (the same text in postinst and postrm: tests/test_debian_postrm.py checks it)
+#
+# Language of the messages: English, French, Spanish or German, falling back to
+# English. It is chosen by the same rules as gettext (and therefore as the menu
+# entry itself): take the first non-empty variable among LANGUAGE, LC_ALL,
+# LC_MESSAGES and LANG; it may hold several languages separated by ":", the
+# first available language wins; "C" and "POSIX" stop the search (English).
+pick_language() {
+    _lang=en
+    _list=
+    for _var in "${LANGUAGE:-}" "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
+        if [ -n "$_var" ]; then
+            _list=$_var
+            break
+        fi
+    done
+    _old_ifs=$IFS
+    IFS=:
+    set -f
+    for _entry in $_list; do
+        case $_entry in
+            C | C.* | POSIX | POSIX.*) break ;;
+            fr | fr_* | fr.* | fr@*) _lang=fr; break ;;
+            es | es_* | es.* | es@*) _lang=es; break ;;
+            de | de_* | de.* | de@*) _lang=de; break ;;
+        esac
+    done
+    set +f
+    IFS=$_old_ifs
+    echo "$_lang"
+}
+
+# The value of an environment variable of a running process (nothing if it
+# cannot be read).
+proc_env() {
+    tr '\0' '\n' 2>/dev/null < "/proc/$1/environ" | sed -n "s/^$2=//p" | head -n 1
+}
+
+# Quits the Nautilus of every user who is running one: a new Nautilus is
+# started by the next window, and then reads the Python extensions again.
+#
+# A package script runs as root, whose session bus is not the one of the person
+# who is logged in (sudo keeps neither DBUS_SESSION_BUS_ADDRESS nor
+# XDG_RUNTIME_DIR): a plain `nautilus -q` would talk to no Nautilus and change
+# nothing. Each Nautilus is therefore asked to quit AS ITS OWN USER, with the
+# environment of the running Nautilus (its session bus above all).
+#
+# Returns 0 when every Nautilus found has really stopped, 1 when one is still
+# running, 2 when none was running.
+quit_nautilus() {
+    _procs=$(ps -C nautilus -o uid=,pid= 2>/dev/null) || _procs=
+    [ -n "$_procs" ] || return 2
+    _pids=
+    _users=
+    _wrap=
+    if command -v timeout >/dev/null 2>&1; then
+        _wrap="timeout 10"
+    fi
+    while read -r _uid _pid; do
+        [ -n "$_pid" ] || continue
+        _pids="$_pids $_pid"
+        case " $_users " in *" $_uid "*) continue ;; esac
+        _users="$_users $_uid"
+        _bus=$(proc_env "$_pid" DBUS_SESSION_BUS_ADDRESS)
+        [ -n "$_bus" ] || _bus="unix:path=/run/user/$_uid/bus"
+        _runtime=$(proc_env "$_pid" XDG_RUNTIME_DIR)
+        [ -n "$_runtime" ] || _runtime="/run/user/$_uid"
+        set -- "DBUS_SESSION_BUS_ADDRESS=$_bus" "XDG_RUNTIME_DIR=$_runtime"
+        for _name in DISPLAY WAYLAND_DISPLAY XAUTHORITY; do
+            _value=$(proc_env "$_pid" "$_name")
+            [ -z "$_value" ] || set -- "$@" "$_name=$_value"
+        done
+        _home=$(getent passwd "$_uid" 2>/dev/null | cut -d: -f6)
+        [ -z "$_home" ] || set -- "$@" "HOME=$_home"
+        if [ "$(id -u)" = "$_uid" ]; then
+            $_wrap env "$@" nautilus -q >/dev/null 2>&1 || true
+        elif [ "$(id -u)" = 0 ] && command -v runuser >/dev/null 2>&1 \
+            && _user=$(id -nu "$_uid" 2>/dev/null); then
+            $_wrap runuser -u "$_user" -- env "$@" nautilus -q >/dev/null 2>&1 || true
+        fi
+    done <<EOF
+$_procs
+EOF
+    # Quitting takes a moment: it is only a success once they have all stopped.
+    _tries=0
+    while [ "$_tries" -lt 10 ]; do
+        _alive=0
+        for _pid in $_pids; do
+            if ps -p "$_pid" -o pid= >/dev/null 2>&1; then
+                _alive=1
+            fi
+        done
+        if [ "$_alive" = 0 ]; then
+            return 0
+        fi
+        sleep 0.5
+        _tries=$((_tries + 1))
+    done
+    return 1
+}
+# END nautilus-restart
+
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
         gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
     fi
 
-    # --- Nautilus context menu ----------------------------------------------
-    # Restarts Nautilus if it is running, so that the "Open in Planche-Contact"
-    # entry disappears at once, as it appeared at once at installation (see
-    # postinst). Nautilus keeps the Python extension it has already loaded
-    # until it restarts: without this, the entry would stay in the menu and do
-    # nothing until the next login. Only on removal (not on an upgrade, whose
-    # postinst restarts Nautilus anyway), and only when nautilus-python
-    # (python3-nautilus) is installed: without it, the extension was never
-    # loaded and restarting Nautilus would change nothing.
-    #
-    # The message follows the system language, with the same rules as the
-    # postinst (and as the menu entry itself): the first non-empty variable
-    # among LANGUAGE, LC_ALL, LC_MESSAGES and LANG; it may hold several
-    # languages separated by ":", the first available language wins; "C" and
-    # "POSIX" stop the search (English).
-    pick_language() {
-        _lang=en
-        _list=
-        for _var in "${LANGUAGE:-}" "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
-            if [ -n "$_var" ]; then
-                _list=$_var
-                break
-            fi
-        done
-        _old_ifs=$IFS
-        IFS=:
-        set -f
-        for _entry in $_list; do
-            case $_entry in
-                C | C.* | POSIX | POSIX.*) break ;;
-                fr | fr_* | fr.* | fr@*) _lang=fr; break ;;
-                es | es_* | es.* | es@*) _lang=es; break ;;
-                de | de_* | de.* | de@*) _lang=de; break ;;
-            esac
-        done
-        set +f
-        IFS=$_old_ifs
-        echo "$_lang"
-    }
-
     if dpkg -s python3-nautilus >/dev/null 2>&1 \
-        && command -v nautilus >/dev/null 2>&1 \
-        && pgrep -x nautilus >/dev/null 2>&1; then
-        nautilus -q >/dev/null 2>&1 || true
-        case "$(pick_language)" in
-            fr) echo "planche-contact : Nautilus a été redémarré pour retirer l'entrée de menu « Ouvrir dans Planche-Contact »." ;;
-            es) echo "planche-contact: Nautilus se ha reiniciado para quitar la entrada de menú «Abrir en Planche-Contact»." ;;
-            de) echo "planche-contact: Nautilus wurde neu gestartet, um den Menüeintrag „In Planche-Contact öffnen“ zu entfernen." ;;
-            *)  echo "planche-contact: Nautilus was restarted to remove the \"Open in Planche-Contact\" menu entry." ;;
+        && command -v nautilus >/dev/null 2>&1; then
+        _status=0
+        quit_nautilus || _status=$?
+        case "$_status" in
+            0)
+                case "$(pick_language)" in
+                    fr) echo "planche-contact : Nautilus a été redémarré pour retirer l'entrée de menu « Ouvrir dans Planche-Contact »." ;;
+                    es) echo "planche-contact: Nautilus se ha reiniciado para quitar la entrada de menú «Abrir en Planche-Contact»." ;;
+                    de) echo "planche-contact: Nautilus wurde neu gestartet, um den Menüeintrag „In Planche-Contact öffnen“ zu entfernen." ;;
+                    *)  echo "planche-contact: Nautilus was restarted to remove the \"Open in Planche-Contact\" menu entry." ;;
+                esac
+                ;;
+            1)
+                case "$(pick_language)" in
+                    fr) echo "planche-contact : Nautilus n'a pas pu être redémarré automatiquement. Pour retirer tout de suite l'entrée de menu « Ouvrir dans Planche-Contact », lancez « nautilus -q » dans un terminal (sinon, elle disparaîtra à la prochaine ouverture de session)." ;;
+                    es) echo "planche-contact: no se pudo reiniciar Nautilus automáticamente. Para quitar ahora la entrada de menú «Abrir en Planche-Contact», ejecute «nautilus -q» en un terminal (si no, desaparecerá en el próximo inicio de sesión)." ;;
+                    de) echo "planche-contact: Nautilus konnte nicht automatisch neu gestartet werden. Um den Menüeintrag „In Planche-Contact öffnen“ jetzt zu entfernen, führen Sie „nautilus -q“ in einem Terminal aus (sonst verschwindet er bei der nächsten Anmeldung)." ;;
+                    *)  echo "planche-contact: Nautilus could not be restarted automatically. To remove the \"Open in Planche-Contact\" menu entry now, run \"nautilus -q\" in a terminal (otherwise it will go away at your next login)." ;;
+                esac
+                ;;
         esac
     fi
 fi

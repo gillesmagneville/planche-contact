@@ -68,14 +68,13 @@ fi
 # entry only appears at the next login). Only done when the extension is
 # there AND nautilus-python (python3-nautilus, a recommended dependency) is
 # installed: without it, restarting Nautilus would change nothing.
+# BEGIN nautilus-restart (the same text in postinst and postrm: tests/test_debian_postrm.py checks it)
 #
-# The message follows the system language: English, French, Spanish or
-# German, falling back to English. The language is chosen by the same rules
-# as gettext (and therefore as the menu entry itself): take the first
-# non-empty variable among LANGUAGE, LC_ALL, LC_MESSAGES and LANG; it may
-# hold several languages separated by ":", the first available language
-# wins; "C" and "POSIX" stop the search (English).
-# This block is deliberately identical to nautilus-convert-images's postinst.
+# Language of the messages: English, French, Spanish or German, falling back to
+# English. It is chosen by the same rules as gettext (and therefore as the menu
+# entry itself): take the first non-empty variable among LANGUAGE, LC_ALL,
+# LC_MESSAGES and LANG; it may hold several languages separated by ":", the
+# first available language wins; "C" and "POSIX" stop the search (English).
 pick_language() {
     _lang=en
     _list=
@@ -101,18 +100,99 @@ pick_language() {
     echo "$_lang"
 }
 
+# The value of an environment variable of a running process (nothing if it
+# cannot be read).
+proc_env() {
+    tr '\0' '\n' 2>/dev/null < "/proc/$1/environ" | sed -n "s/^$2=//p" | head -n 1
+}
+
+# Quits the Nautilus of every user who is running one: a new Nautilus is
+# started by the next window, and then reads the Python extensions again.
+#
+# A package script runs as root, whose session bus is not the one of the person
+# who is logged in (sudo keeps neither DBUS_SESSION_BUS_ADDRESS nor
+# XDG_RUNTIME_DIR): a plain `nautilus -q` would talk to no Nautilus and change
+# nothing. Each Nautilus is therefore asked to quit AS ITS OWN USER, with the
+# environment of the running Nautilus (its session bus above all).
+#
+# Returns 0 when every Nautilus found has really stopped, 1 when one is still
+# running, 2 when none was running.
+quit_nautilus() {
+    _procs=$(ps -C nautilus -o uid=,pid= 2>/dev/null) || _procs=
+    [ -n "$_procs" ] || return 2
+    _pids=
+    _users=
+    _wrap=
+    if command -v timeout >/dev/null 2>&1; then
+        _wrap="timeout 10"
+    fi
+    while read -r _uid _pid; do
+        [ -n "$_pid" ] || continue
+        _pids="$_pids $_pid"
+        case " $_users " in *" $_uid "*) continue ;; esac
+        _users="$_users $_uid"
+        _bus=$(proc_env "$_pid" DBUS_SESSION_BUS_ADDRESS)
+        [ -n "$_bus" ] || _bus="unix:path=/run/user/$_uid/bus"
+        _runtime=$(proc_env "$_pid" XDG_RUNTIME_DIR)
+        [ -n "$_runtime" ] || _runtime="/run/user/$_uid"
+        set -- "DBUS_SESSION_BUS_ADDRESS=$_bus" "XDG_RUNTIME_DIR=$_runtime"
+        for _name in DISPLAY WAYLAND_DISPLAY XAUTHORITY; do
+            _value=$(proc_env "$_pid" "$_name")
+            [ -z "$_value" ] || set -- "$@" "$_name=$_value"
+        done
+        _home=$(getent passwd "$_uid" 2>/dev/null | cut -d: -f6)
+        [ -z "$_home" ] || set -- "$@" "HOME=$_home"
+        if [ "$(id -u)" = "$_uid" ]; then
+            $_wrap env "$@" nautilus -q >/dev/null 2>&1 || true
+        elif [ "$(id -u)" = 0 ] && command -v runuser >/dev/null 2>&1 \
+            && _user=$(id -nu "$_uid" 2>/dev/null); then
+            $_wrap runuser -u "$_user" -- env "$@" nautilus -q >/dev/null 2>&1 || true
+        fi
+    done <<EOF
+$_procs
+EOF
+    # Quitting takes a moment: it is only a success once they have all stopped.
+    _tries=0
+    while [ "$_tries" -lt 10 ]; do
+        _alive=0
+        for _pid in $_pids; do
+            if ps -p "$_pid" -o pid= >/dev/null 2>&1; then
+                _alive=1
+            fi
+        done
+        if [ "$_alive" = 0 ]; then
+            return 0
+        fi
+        sleep 0.5
+        _tries=$((_tries + 1))
+    done
+    return 1
+}
+# END nautilus-restart
+
 if [ -f /usr/share/nautilus-python/extensions/planche_contact_nautilus.py ] \
     && dpkg -s python3-nautilus >/dev/null 2>&1 \
     && command -v nautilus >/dev/null 2>&1; then
-    if pgrep -x nautilus >/dev/null 2>&1; then
-        nautilus -q >/dev/null 2>&1 || true
-        case "$(pick_language)" in
-            fr) echo "planche-contact : Nautilus a été redémarré pour activer l'entrée de menu « Ouvrir dans Planche-Contact »." ;;
-            es) echo "planche-contact: Nautilus se ha reiniciado para activar la entrada de menú «Abrir en Planche-Contact»." ;;
-            de) echo "planche-contact: Nautilus wurde neu gestartet, um den Menüeintrag „In Planche-Contact öffnen“ zu aktivieren." ;;
-            *)  echo "planche-contact: Nautilus was restarted to enable the \"Open in Planche-Contact\" menu entry." ;;
-        esac
-    fi
+    _status=0
+    quit_nautilus || _status=$?
+    case "$_status" in
+        0)
+            case "$(pick_language)" in
+                fr) echo "planche-contact : Nautilus a été redémarré pour activer l'entrée de menu « Ouvrir dans Planche-Contact »." ;;
+                es) echo "planche-contact: Nautilus se ha reiniciado para activar la entrada de menú «Abrir en Planche-Contact»." ;;
+                de) echo "planche-contact: Nautilus wurde neu gestartet, um den Menüeintrag „In Planche-Contact öffnen“ zu aktivieren." ;;
+                *)  echo "planche-contact: Nautilus was restarted to enable the \"Open in Planche-Contact\" menu entry." ;;
+            esac
+            ;;
+        1)
+            case "$(pick_language)" in
+                fr) echo "planche-contact : Nautilus n'a pas pu être redémarré automatiquement. Pour activer tout de suite l'entrée de menu « Ouvrir dans Planche-Contact », lancez « nautilus -q » dans un terminal (sinon, elle apparaîtra à la prochaine ouverture de session)." ;;
+                es) echo "planche-contact: no se pudo reiniciar Nautilus automáticamente. Para activar ahora la entrada de menú «Abrir en Planche-Contact», ejecute «nautilus -q» en un terminal (si no, aparecerá en el próximo inicio de sesión)." ;;
+                de) echo "planche-contact: Nautilus konnte nicht automatisch neu gestartet werden. Um den Menüeintrag „In Planche-Contact öffnen“ jetzt zu aktivieren, führen Sie „nautilus -q“ in einem Terminal aus (sonst erscheint er bei der nächsten Anmeldung)." ;;
+                *)  echo "planche-contact: Nautilus could not be restarted automatically. To enable the \"Open in Planche-Contact\" menu entry now, run \"nautilus -q\" in a terminal (otherwise it will appear at your next login)." ;;
+            esac
+            ;;
+    esac
 fi
 
 exit 0
