@@ -145,6 +145,9 @@ pub fn interface_default_profile() -> Profile {
     let mut profile = Profile::default();
     profile.layout.caption_position = "below".into();
     profile.captions.fields = vec!["filename".into()];
+    // The theme of Windows: dark or light for the gallery, as the browser
+    // says; light for the sheets and the PDF (themes.rs).
+    profile.theme.mode = "system".into();
     profile
 }
 

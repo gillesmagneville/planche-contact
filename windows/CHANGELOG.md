@@ -34,6 +34,8 @@ GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
   the classic entry stays ("Show more options" on Windows 11). The entry
   hides itself under "Show more options", where Windows lists it too, so
   that it shows once. The installer runs no PowerShell script.
+- The theme chosen by default for the sheets, the PDF and the gallery is
+  "System".
 - The PDF embeds its fonts (DejaVu, cut down to the characters used, a few
   kilobytes): Acrobat said it could not find or create DejaVuSans-Bold.
 - The installer offers to uninstall the earlier version for Windows (GTK

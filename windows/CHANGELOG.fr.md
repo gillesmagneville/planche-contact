@@ -36,6 +36,8 @@ sur GitHub en sont tirées (voir « Publier une version » dans
   (« Afficher plus d'options » sous Windows 11). L'entrée se cache dans
   « Afficher plus d'options », où Windows la liste aussi, pour n'apparaître
   qu'une fois. L'installeur ne lance plus aucun script PowerShell.
+- Le thème choisi par défaut pour les planches, le PDF et la galerie est
+  « Système ».
 - Le PDF embarque ses polices (DejaVu, réduites aux caractères utilisés,
   quelques kilo-octets) : Acrobat disait ne pas pouvoir trouver ni créer
   DejaVuSans-Bold.

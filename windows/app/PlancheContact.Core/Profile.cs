@@ -33,12 +33,14 @@ public sealed class Profile
 
     /// <summary>
     /// What the window shows at startup and after "Reset"
-    /// (<c>interface_default_profile()</c>): the file name below each photo.
+    /// (<c>interface_default_profile()</c>): the file name below each photo,
+    /// and the theme of Windows.
     /// </summary>
     public static Profile InterfaceDefault() => new()
     {
         Layout = new LayoutSettings { CaptionPosition = "below" },
         Captions = new CaptionSettings { Fields = ["filename"] },
+        Theme = new ThemeSettings { Mode = "system" },
     };
 
     private static readonly JsonSerializerOptions Options = new()
