@@ -6,7 +6,9 @@ All notable changes to **Planche-Contact** will be documented in this file.
 
 The project follows the recommendations of **Keep a Changelog** and **Semantic Versioning (SemVer)** as closely as possible.
 
-## [Unreleased]
+## [5.3.1] - 2026-12-01
+
+Maintenance release of the Linux version, the first since the Windows version moved to its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows). The "Theme" menu of the window opens on "System", the main window no longer needs scrolling on a usual screen, and installing or uninstalling the `.deb` package now really restarts Nautilus, so that the "Open in Planche-Contact" entry appears or disappears at once.
 
 ### Changed
 

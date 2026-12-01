@@ -44,7 +44,7 @@ Generate high-resolution contact sheets, PDF documents, responsive HTML gallerie
 
 ## Download
 
-**Latest stable release: [v5.3.0](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.0)**
+**Latest stable release: [v5.3.1](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.1)**
 
 Planche-Contact is available as ready-to-use packages for Linux. **Windows** has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
@@ -52,31 +52,31 @@ Planche-Contact is available as ready-to-use packages for Linux. **Windows** has
 
 **Debian / Ubuntu — 64-bit**
 
-[Download `planche-contact_5.3.0_amd64.deb`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_amd64.deb)
+[Download `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
 
 ```bash
-sudo apt install ./planche-contact_5.3.0_amd64.deb
+sudo apt install ./planche-contact_5.3.1_amd64.deb
 ```
 
 SHA-256:
 
 ```text
-ccf959cdc81dace1df9c1a50eaf7b3927596feb01ce500586d115a50ba474d30
+a4a33b3d7545f75a7060488a8c179cf2328a7ac36fdf85aaf7885f18293c2a37
 ```
 
 **Any Linux distribution — AppImage**
 
-[Download `Planche-Contact-5.3.0-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/Planche-Contact-5.3.0-x86_64.AppImage)
+[Download `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
 
 ```bash
-chmod +x Planche-Contact-5.3.0-x86_64.AppImage
-./Planche-Contact-5.3.0-x86_64.AppImage
+chmod +x Planche-Contact-5.3.1-x86_64.AppImage
+./Planche-Contact-5.3.1-x86_64.AppImage
 ```
 
 SHA-256:
 
 ```text
-bb153dca02f2f7a10798658fe0293a1c3165b517f614e332e12be3d94cc93126
+a17f9feed07323c2fa9140912ee5ddd46961da1b6cce3a764e278950295fe771
 ```
 
 A single file that bundles Python, GTK 4 and every library Planche-Contact needs: nothing to install. Details and build: [AppImage](#appimage-any-linux-distribution).
@@ -328,6 +328,8 @@ This makes Planche-Contact particularly useful when you simply want to **present
 # What's new?
 
 The **Windows version** now has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): this repository no longer contains the Windows packaging (see the [CHANGELOG](CHANGELOG.md)).
+
+Version **5.3.1** is a maintenance release of the Linux version: the "Theme" menu of the window opens on **System**, the main window no longer needs scrolling on a usual screen, and installing or uninstalling the `.deb` package now really restarts Nautilus, so that the **Open in Planche-Contact** entry appears or disappears at once.
 
 Version **5.3.0** adds an **Open in Planche-Contact** entry to the right-click menu of the file manager: on a folder, or on a selection of photos, in Nautilus (Linux, `.deb` package) and in the Windows Explorer (first level of the Windows 11 menu). The program opens with that folder, or with only those photos, and the results are generated in the same folder. The command line gains `--files-from`, which processes a list of photos.
 

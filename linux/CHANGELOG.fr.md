@@ -6,7 +6,9 @@ Toutes les évolutions importantes de **Planche-Contact** seront documentées da
 
 Le projet suit autant que possible les recommandations de **Keep a Changelog** et du **Versioning Sémantique (SemVer)**.
 
-## [Non publié]
+## [5.3.1] - 2026-12-01
+
+Version de maintenance de la version Linux, la première depuis que la version Windows a rejoint son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows). Le menu « Thème » de la fenêtre s'ouvre sur « Système », la fenêtre principale n'a plus besoin de défiler sur un écran courant, et l'installation ou la désinstallation du paquet `.deb` redémarre vraiment Nautilus, si bien que l'entrée « Ouvrir dans Planche-Contact » apparaît ou disparaît aussitôt.
 
 ### Modifié
 

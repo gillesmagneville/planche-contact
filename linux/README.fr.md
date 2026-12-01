@@ -44,7 +44,7 @@ Générez des planches contact haute résolution, des documents PDF, des galerie
 
 ## Téléchargement
 
-**Dernière version stable : [v5.3.0](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.0)**
+**Dernière version stable : [v5.3.1](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.1)**
 
 Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Linux. **Windows** a son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
 
@@ -52,31 +52,31 @@ Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Lin
 
 **Debian / Ubuntu — 64 bits**
 
-[Télécharger `planche-contact_5.3.0_amd64.deb`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/planche-contact_5.3.0_amd64.deb)
+[Télécharger `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
 
 ```bash
-sudo apt install ./planche-contact_5.3.0_amd64.deb
+sudo apt install ./planche-contact_5.3.1_amd64.deb
 ```
 
 SHA-256 :
 
 ```text
-ccf959cdc81dace1df9c1a50eaf7b3927596feb01ce500586d115a50ba474d30
+a4a33b3d7545f75a7060488a8c179cf2328a7ac36fdf85aaf7885f18293c2a37
 ```
 
 **Toutes distributions Linux — AppImage**
 
-[Télécharger `Planche-Contact-5.3.0-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.0/Planche-Contact-5.3.0-x86_64.AppImage)
+[Télécharger `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
 
 ```bash
-chmod +x Planche-Contact-5.3.0-x86_64.AppImage
-./Planche-Contact-5.3.0-x86_64.AppImage
+chmod +x Planche-Contact-5.3.1-x86_64.AppImage
+./Planche-Contact-5.3.1-x86_64.AppImage
 ```
 
 SHA-256 :
 
 ```text
-bb153dca02f2f7a10798658fe0293a1c3165b517f614e332e12be3d94cc93126
+a17f9feed07323c2fa9140912ee5ddd46961da1b6cce3a764e278950295fe771
 ```
 
 Un seul fichier qui embarque Python, GTK 4 et toutes les bibliothèques nécessaires à Planche-Contact : rien à installer. Détails et construction : [AppImage](#appimage-toutes-distributions-linux).
@@ -328,6 +328,8 @@ Planche-Contact est donc particulièrement utile lorsque vous voulez simplement 
 # Nouveautés
 
 La **version Windows** a maintenant son propre projet, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) : ce dépôt ne contient plus l'empaquetage Windows (voir le [CHANGELOG](CHANGELOG.fr.md)).
+
+La version **5.3.1** est une version de maintenance de la version Linux : le menu « Thème » de la fenêtre s'ouvre sur **Système**, la fenêtre principale n'a plus besoin de défiler sur un écran courant, et l'installation ou la désinstallation du paquet `.deb` redémarre vraiment Nautilus, si bien que l'entrée **Ouvrir dans Planche-Contact** apparaît ou disparaît aussitôt.
 
 La version **5.3.0** ajoute une entrée **Ouvrir dans Planche-Contact** au menu du clic droit du gestionnaire de fichiers : sur un dossier, ou sur une sélection de photos, dans Nautilus (Linux, paquet `.deb`) et dans l'Explorateur de Windows (premier niveau du menu de Windows 11). Le programme s'ouvre avec ce dossier, ou avec ces seules photos, et les résultats sont générés dans le même dossier. La ligne de commande gagne `--files-from`, qui traite une liste de photos.
 
