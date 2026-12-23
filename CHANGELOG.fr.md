@@ -8,6 +8,13 @@ Le projet suit les recommandations de [Keep a Changelog](https://keepachangelog.
 
 ## [Non publié]
 
+## [5.3.2] - 2026-12-23
+
+Première version commune à Linux et à Windows, à partir d'un seul dépôt.
+
+- **Sous Linux**, le programme est le même que la 5.3.1 : seuls ses liens changent.
+- **Sous Windows**, c'est la première publication de la nouvelle version (moteur en Rust, fenêtre native WinUI 3), qui remplace la version GTK publiée jusqu'à la 5.3.0. L'installeur propose de désinstaller la version précédente ; les derniers dossiers et la langue sont conservés. Sa description complète est dans [windows/CHANGELOG.fr.md](https://github.com/gillesmagneville/planche-contact/blob/main/windows/CHANGELOG.fr.md).
+
 ### Modifié
 
 - **Un seul dépôt pour Linux et Windows**, `planche-contact` : il réunit `planche-contact-linux` (maintenant dans `linux/`) et `planche-contact-windows` (maintenant dans `windows/`), avec tout leur historique. Le numéro de version, les releases, la licence et les documents communs sont partagés ; les programmes eux-mêmes ne changent pas.

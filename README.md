@@ -45,7 +45,7 @@ Generate high-resolution contact sheets, PDF documents, responsive HTML gallerie
 
 ## Download
 
-**Latest stable release: [v5.3.1](https://github.com/gillesmagneville/planche-contact/releases/tag/v5.3.1)**
+**Latest stable release: [v5.3.2](https://github.com/gillesmagneville/planche-contact/releases/tag/v5.3.2)**
 
 Planche-Contact is available as ready-to-use packages for Linux and for Windows, published together under the same version number. Each file comes with its `.sha256` fingerprint.
 
@@ -53,19 +53,19 @@ Planche-Contact is available as ready-to-use packages for Linux and for Windows,
 
 **Ubuntu 26.04 — 64-bit**
 
-[Download `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
+[Download `planche-contact_5.3.2_amd64.deb`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/planche-contact_5.3.2_amd64.deb)
 
 ```bash
-sudo apt install ./planche-contact_5.3.1_amd64.deb
+sudo apt install ./planche-contact_5.3.2_amd64.deb
 ```
 
 **Any Linux distribution — AppImage**
 
-[Download `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
+[Download `Planche-Contact-5.3.2-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/Planche-Contact-5.3.2-x86_64.AppImage)
 
 ```bash
-chmod +x Planche-Contact-5.3.1-x86_64.AppImage
-./Planche-Contact-5.3.1-x86_64.AppImage
+chmod +x Planche-Contact-5.3.2-x86_64.AppImage
+./Planche-Contact-5.3.2-x86_64.AppImage
 ```
 
 A single file that bundles Python, GTK 4 and every library Planche-Contact needs: nothing to install. Details: [linux/README.md](linux/README.md).
@@ -74,7 +74,7 @@ A single file that bundles Python, GTK 4 and every library Planche-Contact needs
 
 **Windows 10 (1809 or later) and 11 — 64-bit**
 
-[Download `planche-contact-5.3.1-setup.exe`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact-5.3.1-setup.exe) and run it. The installer is not signed: if SmartScreen warns, click **More info**, then **Run anyway**. Details: [windows/README.md](windows/README.md).
+[Download `planche-contact-5.3.2-setup.exe`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/planche-contact-5.3.2-setup.exe) and run it. The installer is not signed: if SmartScreen warns, click **More info**, then **Run anyway**. Details: [windows/README.md](windows/README.md).
 
 If you simply want to use Planche-Contact, **you do not need to build it from source**.
 
@@ -317,7 +317,7 @@ This makes Planche-Contact particularly useful when you simply want to **present
 
 # What's new?
 
-The Linux and Windows versions are together again in **one repository**, with a common version and a common download page. They used to be in [planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux) and [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (see the [CHANGELOG](CHANGELOG.md)).
+Version **5.3.2** is the first one common to Linux and Windows, and the first published release of the new native Windows version. Both are together again in **one repository**, with a common version and a common download page. They used to be in [planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux) and [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (see the [CHANGELOG](CHANGELOG.md)).
 
 Version **5.3.1** is a maintenance release. On Linux, the "Theme" menu of the window opens on **System**, the main window no longer needs scrolling on a usual screen, and installing or uninstalling the `.deb` package now really restarts Nautilus, so that the **Open in Planche-Contact** entry appears or disappears at once. On Windows, the menu entry is on the first level of the Windows 11 menu, and the window has the layout of the Linux one.
 

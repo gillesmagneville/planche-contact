@@ -8,6 +8,13 @@ The project follows the recommendations of [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [5.3.2] - 2026-12-23
+
+First release common to Linux and Windows, from a single repository.
+
+- **On Linux**, the program is the same as in 5.3.1: only its links change.
+- **On Windows**, this is the first published release of the new version (engine in Rust, native WinUI 3 window), which replaces the GTK version published up to 5.3.0. The installer offers to uninstall the earlier version; the last folders and the language are kept. Its whole description is in [windows/CHANGELOG.md](https://github.com/gillesmagneville/planche-contact/blob/main/windows/CHANGELOG.md).
+
 ### Changed
 
 - **One repository for Linux and Windows**, `planche-contact`: it brings together `planche-contact-linux` (now in `linux/`) and `planche-contact-windows` (now in `windows/`), with their whole history. The version number, the releases, the license and the common documents are shared; the programs themselves do not change.

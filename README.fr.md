@@ -45,7 +45,7 @@ Générez des planches contact haute résolution, des documents PDF, des galerie
 
 ## Téléchargement
 
-**Dernière version stable : [v5.3.1](https://github.com/gillesmagneville/planche-contact/releases/tag/v5.3.1)**
+**Dernière version stable : [v5.3.2](https://github.com/gillesmagneville/planche-contact/releases/tag/v5.3.2)**
 
 Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Linux et pour Windows, publiés ensemble sous le même numéro de version. Chaque fichier est accompagné de son empreinte `.sha256`.
 
@@ -53,19 +53,19 @@ Planche-Contact est disponible sous forme de paquets prêts à l'emploi pour Lin
 
 **Ubuntu 26.04 — 64 bits**
 
-[Télécharger `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
+[Télécharger `planche-contact_5.3.2_amd64.deb`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/planche-contact_5.3.2_amd64.deb)
 
 ```bash
-sudo apt install ./planche-contact_5.3.1_amd64.deb
+sudo apt install ./planche-contact_5.3.2_amd64.deb
 ```
 
 **Toutes distributions Linux — AppImage**
 
-[Télécharger `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
+[Télécharger `Planche-Contact-5.3.2-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/Planche-Contact-5.3.2-x86_64.AppImage)
 
 ```bash
-chmod +x Planche-Contact-5.3.1-x86_64.AppImage
-./Planche-Contact-5.3.1-x86_64.AppImage
+chmod +x Planche-Contact-5.3.2-x86_64.AppImage
+./Planche-Contact-5.3.2-x86_64.AppImage
 ```
 
 Un seul fichier qui embarque Python, GTK 4 et toutes les bibliothèques nécessaires : rien à installer. Détails : [linux/README.fr.md](linux/README.fr.md).
@@ -74,7 +74,7 @@ Un seul fichier qui embarque Python, GTK 4 et toutes les bibliothèques nécessa
 
 **Windows 10 (1809 ou ultérieure) et 11 — 64 bits**
 
-[Télécharger `planche-contact-5.3.1-setup.exe`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact-5.3.1-setup.exe) et le lancer. L'installeur n'est pas signé : si SmartScreen avertit, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Détails : [windows/README.fr.md](windows/README.fr.md).
+[Télécharger `planche-contact-5.3.2-setup.exe`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.2/planche-contact-5.3.2-setup.exe) et le lancer. L'installeur n'est pas signé : si SmartScreen avertit, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Détails : [windows/README.fr.md](windows/README.fr.md).
 
 Si vous voulez simplement utiliser Planche-Contact, **vous n'avez pas besoin de le compiler depuis les sources**.
 
@@ -317,7 +317,7 @@ Planche-Contact est donc particulièrement utile lorsque vous voulez simplement 
 
 # Nouveautés
 
-Les versions Linux et Windows sont de nouveau réunies dans **un seul dépôt**, avec une version et une page de téléchargement communes. Elles étaient auparavant dans [planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux) et [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (voir le [CHANGELOG](CHANGELOG.fr.md)).
+La version **5.3.2** est la première commune à Linux et à Windows, et la première publication de la nouvelle version Windows native. Les deux sont de nouveau réunies dans **un seul dépôt**, avec une version et une page de téléchargement communes. Elles étaient auparavant dans [planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux) et [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (voir le [CHANGELOG](CHANGELOG.fr.md)).
 
 La version **5.3.1** est une version de maintenance. Sous Linux, le menu « Thème » de la fenêtre s'ouvre sur **Système**, la fenêtre principale n'a plus besoin de défiler sur un écran courant, et l'installation ou la désinstallation du paquet `.deb` redémarre vraiment Nautilus, si bien que l'entrée **Ouvrir dans Planche-Contact** apparaît ou disparaît aussitôt. Sous Windows, l'entrée du menu est au premier niveau du menu de Windows 11, et la fenêtre reprend l'agencement de celle de Linux.
 
