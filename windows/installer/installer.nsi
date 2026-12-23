@@ -43,7 +43,7 @@ Unicode true
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT}"
 ; The earlier version for Windows (GTK window, installed for all users).
 !define OLD_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PlancheContact"
-!define PROJECT_URL "https://github.com/gillesmagneville/planche-contact-windows"
+!define PROJECT_URL "https://github.com/gillesmagneville/planche-contact"
 
 Name "${PRODUCT}"
 OutFile "${OUTFILE}"

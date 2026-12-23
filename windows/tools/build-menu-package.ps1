@@ -24,7 +24,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
-$version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
+$version = (Get-Content (Join-Path $root '..\VERSION') -Raw).Trim()
 # The subject of the certificate, which must be the publisher of the
 # manifest. Fixed, so that the package keeps its identity from one build to
 # the next although each build has its own certificate.

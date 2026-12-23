@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Contact sheet engine (sheets, PDF, HTML gallery, CSV) of planche-contact-windows"
+description = "Contact sheet engine (sheets, PDF, HTML gallery, CSV) of Planche-Contact for Windows"
 
 [[bin]]
 name = "planche-contact-engine"

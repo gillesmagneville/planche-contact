@@ -231,11 +231,12 @@ mod tests {
         assert_eq!(VERB_EXE, concat!(env!("CARGO_PKG_NAME"), ".exe"));
     }
 
-    /// One version for the whole project: the VERSION file. Cargo.toml must
+    /// One version for the whole project: the VERSION file at the root of
+    /// the repository, shared with Linux. Cargo.toml must
     /// be bumped along with it.
     #[test]
     fn cargo_version_is_the_version_file() {
-        assert_eq!(repository_file("VERSION").trim(), env!("CARGO_PKG_VERSION"));
+        assert_eq!(repository_file("../VERSION").trim(), env!("CARGO_PKG_VERSION"));
     }
 
     #[test]

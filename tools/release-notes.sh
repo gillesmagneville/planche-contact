@@ -1,59 +1,53 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# release-notes.sh - prints the notes of a release: its section of
-# CHANGELOG.md (English, first), then its section of CHANGELOG.fr.md.
+# release-notes.sh - prints the notes of a release (Markdown): how to
+# install it, then its section of CHANGELOG.md and of CHANGELOG.fr.md.
+# Fails if either section is missing or empty.
 #
-# Usage: tools/release-notes.sh VERSION        (e.g. tools/release-notes.sh 5.3.0)
-#
-# A section starts at the "## " heading that ends with "vVERSION" (as in
-# "## 2026-11-27 — v5.3.0") and stops at the next "## " heading.
+# Usage: tools/release-notes.sh VERSION        (e.g. tools/release-notes.sh 5.4.0)
 
 set -euo pipefail
 
 [ $# -eq 1 ] || { echo "usage: $0 VERSION" >&2; exit 2; }
-VERSION="$1"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+v="$1"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 section() {
-    awk -v version="v$1" '
-        /^## / {
-            if (printing) exit
-            n = split($0, words, " ")
-            if (words[n] == version) { printing = 1; next }
-        }
-        printing { print }
-    ' "$2" | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}'
+    awk -v v="$v" '
+        /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+        found { print }
+    ' "$1"
 }
 
-english="$(section "$VERSION" "$ROOT/CHANGELOG.md")"
-french="$(section "$VERSION" "$ROOT/CHANGELOG.fr.md")"
-[ -n "$english" ] || { echo "error: no section for v$VERSION in CHANGELOG.md" >&2; exit 1; }
-[ -n "$french" ] || { echo "error: no section for v$VERSION in CHANGELOG.fr.md" >&2; exit 1; }
+english="$(section "$root/CHANGELOG.md")"
+french="$(section "$root/CHANGELOG.fr.md")"
+[ -n "${english//[[:space:]]/}" ] || { echo "error: CHANGELOG.md has no section [$v], or it is empty" >&2; exit 1; }
+[ -n "${french//[[:space:]]/}" ] || { echo "error: CHANGELOG.fr.md has no section [$v], or it is empty" >&2; exit 1; }
 
-# The installer is not signed with a certificate that Windows recognises:
-# say what Windows shows, and how to check the file.
-install_en="### Installing
+cat << NOTES
+## Installation
 
-Windows does not know this installer yet: SmartScreen shows a blue
-\"Windows protected your PC\" screen. Click **More info**, then **Run
-anyway**. On Windows 11, the installer then asks once for administrator
-permission, so that \"Open in Planche-Contact\" is on the first level of the
-File Explorer menu.
+**Linux**
 
-To check the file, compare its SHA-256 with the \`.sha256\` file of this
-release: \`Get-FileHash planche-contact-$VERSION-setup.exe\` in PowerShell."
-install_fr="### Installation
+- **Ubuntu 26.04** (Python 3.14): download \`planche-contact_${v}_amd64.deb\`, then \`sudo apt install ./planche-contact_${v}_amd64.deb\`.
+- **Any Linux distribution**: download \`Planche-Contact-${v}-x86_64.AppImage\`, make it executable (\`chmod +x\`) and run it.
 
-Windows ne connaît pas encore cet installeur : SmartScreen affiche un écran
-bleu « Windows a protégé votre ordinateur ». Cliquez sur **Informations
-complémentaires**, puis sur **Exécuter quand même**. Sous Windows 11,
-l'installeur demande ensuite une fois l'autorisation d'administrateur, pour
-que « Ouvrir dans Planche-Contact » soit au premier niveau du menu de
-l'Explorateur.
+**Windows 10 (1809 or later) and 11, 64-bit**
 
-Pour vérifier le fichier, comparez son SHA-256 au fichier \`.sha256\` de
-cette version : \`Get-FileHash planche-contact-$VERSION-setup.exe\` dans
-PowerShell."
+Download \`planche-contact-${v}-setup.exe\` and run it. Windows does not know this installer yet: SmartScreen shows a blue "Windows protected your PC" screen. Click **More info**, then **Run anyway**. On Windows 11, the installer then asks once for administrator permission, so that "Open in Planche-Contact" is on the first level of the File Explorer menu.
 
-printf '%s\n\n%s\n\n---\n\n## 🇫🇷 Français\n\n%s\n\n%s\n' "$english" "$install_en" "$french" "$install_fr"
+Each file has its \`.sha256\` fingerprint: \`sha256sum -c FILE.sha256\` on Linux, \`Get-FileHash FILE\` in PowerShell.
+
+## English
+
+${english}
+
+---
+
+## Français
+
+*Installation : sous Linux, \`sudo apt install ./planche-contact_${v}_amd64.deb\` (Ubuntu 26.04) ou l'AppImage pour toute distribution ; sous Windows, lancez \`planche-contact-${v}-setup.exe\` (si SmartScreen avertit : **Informations complémentaires**, puis **Exécuter quand même** ; sous Windows 11, l'installeur demande une fois l'autorisation d'administrateur pour le menu de l'Explorateur). Chaque fichier a son empreinte \`.sha256\`.*
+
+${french}
+NOTES

@@ -52,19 +52,19 @@ internal static class Check
     };
 }
 
-/// <summary>Where things are in the repository.</summary>
+/// <summary>Where things are in the windows/ folder of the repository.</summary>
 internal static class Repo
 {
     private static readonly Lazy<string> LazyRoot = new(() =>
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "VERSION")) && Directory.Exists(Path.Combine(dir.FullName, "locales")))
+            if (File.Exists(Path.Combine(dir.FullName, "Cargo.toml")) && Directory.Exists(Path.Combine(dir.FullName, "locales")))
             {
                 return dir.FullName;
             }
         }
-        throw new TestFailure("repository root not found (no VERSION file and locales/ folder above the test program)");
+        throw new TestFailure("windows/ folder not found (no Cargo.toml and locales/ folder above the test program)");
     });
 
     public static string Root => LazyRoot.Value;

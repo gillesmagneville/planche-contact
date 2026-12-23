@@ -7,7 +7,9 @@ trap 'echo "Error: the script stopped at line $LINENO (command: $BASH_COMMAND)."
 # ====================== CONFIGURATION ======================
 PACKAGE_NAME="planche-contact"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION_FILE="$PROJECT_DIR/VERSION"
+# The root of the repository, which Linux and Windows share.
+REPO_DIR="$(cd "$PROJECT_DIR/.." && pwd)"
+VERSION_FILE="$REPO_DIR/VERSION"
 ARCH="$(uname -m)"
 # Working folder (outside the repository): AppDir, pip venv, downloaded tools.
 BUILD_DIR="${APPIMAGE_BUILD_DIR:-$HOME/appimage-build}"
@@ -234,12 +236,13 @@ echo ">>> Copying the project files..."
     items=(planche-contact-gtk.py portfolio docs)
     # The license and the code of conduct (Contributor Covenant 3.0, under
     # CC-BY-SA-4.0, in both languages).
+    shared=()
     for extra in LICENSE CODE_OF_CONDUCT.md CODE_OF_CONDUCT.fr.md; do
-        if [ -f "$extra" ]; then
-            items+=("$extra")
+        if [ -f "$REPO_DIR/$extra" ]; then
+            shared+=("$extra")
         fi
     done
-    tar --exclude='__pycache__' -cf - "${items[@]}"
+    tar --exclude='__pycache__' -cf - "${items[@]}" -C "$REPO_DIR" "${shared[@]}"
 ) | tar -xf - -C "$SHARE_DIR"
 echo "$VERSION" > "$SHARE_DIR/VERSION"
 

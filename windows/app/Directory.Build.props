@@ -8,7 +8,7 @@
 
     <!-- Single source of truth for the version: the VERSION file at the root
          of the repository, as for the engine and the installer. -->
-    <ProjectVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</ProjectVersion>
+    <ProjectVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</ProjectVersion>
     <Version>$(ProjectVersion)</Version>
 
     <Product>Planche-Contact</Product>

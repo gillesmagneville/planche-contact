@@ -79,7 +79,7 @@ internal static class EngineTests
     private static void Engine_choices_and_defaults_are_those_of_the_window()
     {
         var info = TestEngine.Run("info").Events.OfType<EngineInfo>().Single();
-        Check.Equal(File.ReadAllText(Repo.File_("VERSION")).Trim(), info.Version);
+        Check.Equal(File.ReadAllText(Repo.File_("..", "VERSION")).Trim(), info.Version);
         Check.Sequence(Choices.PageFormats, info.Choice("page_formats"));
         Check.Sequence(Choices.LayoutTemplates, info.Choice("layout_templates"));
         Check.Sequence(Choices.FitModes, info.Choice("fit_modes"));

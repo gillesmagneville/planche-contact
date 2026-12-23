@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # draft-release.sh - prepares the DRAFT release vVERSION with the given
-# files; run by the CI on a push to main or of a v* tag. The maintainer
+# files; run by the CI on the merge of a release pull request, by hand on main,
+# or on a v* tag. The maintainer
 # reviews the draft on the Releases page, tries the program, then publishes
 # it: publishing creates the tag (when it was not pushed) and makes the
 # release public. Nothing is ever published from here.
 #
 #   - a published release vVERSION already exists: nothing is changed;
 #   - a draft vVERSION exists: it is replaced (new files, notes and commit),
-#     so the draft always matches the latest build of main;
+#     so the draft always matches the latest release build;
 #   - otherwise: a new draft is created.
 #
 # On a tag push, the tag must equal vVERSION. The notes come from

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Windows 11 context-menu entry (IExplorerCommand, in a COM surrogate) of planche-contact-windows"
+description = "Windows 11 context-menu entry (IExplorerCommand, in a COM surrogate) of Planche-Contact for Windows"
 
 [lib]
 # planche_contact_menu.dll, loaded by dllhost.exe (a COM surrogate) on

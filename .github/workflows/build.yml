@@ -1,18 +1,25 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Builds and tests planche-contact-windows.
+# Builds and tests Planche-Contact for Linux and for Windows, and prepares
+# one draft release with every package.
 #
-#   rust   (Linux)    tests the engine and the context menu handler, then
-#                     cross-compiles both for Windows
-#   app    (Windows)  tests the window's core library with that engine and
-#                     the menu handler's COM code, builds the window, then
-#                     checks the whole chain: menu handler -> window -> engine
-#   installer (Linux) builds the NSIS installer from that folder; on a
-#                     version tag, prepares a draft release with it (once
-#                     the installer passed the check below)
-#   install (Windows) installs with that installer, checks what it put in
-#                     place, starts the installed window, then uninstalls
-#                     and checks that nothing is left
+#   checks    (Linux)   VERSION is the same everywhere, both CHANGELOGs have
+#                       its section, Linux and Windows share the same texts
+#   linux     (Linux)   tests, .deb and AppImage (linux/)
+#   rust      (Linux)   tests the Windows engine and the context menu handler,
+#                       then cross-compiles both for Windows (windows/)
+#   app       (Windows) tests the window's core library with that engine and
+#                       the menu handler's COM code, builds the window, then
+#                       checks the whole chain: menu handler -> window -> engine
+#   installer (Linux)   builds the NSIS installer from that folder
+#   install   (Windows) installs with that installer, checks what it put in
+#                       place, starts the installed window, then uninstalls
+#                       and checks that nothing is left
+#   release   (Linux)   on a v* tag, on the merge of a "release: X.Y.Z" pull
+#                       request, or when started by hand on main: prepares the
+#                       DRAFT release vVERSION with the .deb, the AppImage and
+#                       the Windows installer (tools/draft-release.sh); the
+#                       maintainer reviews it, tries it, publishes it
 
 name: Build
 
@@ -26,6 +33,10 @@ on:
 permissions:
   contents: read
 
+# The artifacts only carry files from one job to the next (the release keeps
+# the packages): they are kept one day, since they count against the Actions
+# storage quota of the account.
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -35,9 +46,81 @@ env:
   WINDOWS_TARGET: x86_64-pc-windows-gnu
 
 jobs:
-  rust:
-    name: Engine (Rust)
+  checks:
+    name: Version, notes, shared texts
     runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every place agrees with VERSION; both CHANGELOGs have its section
+        run: |
+          tools/set-version.sh --check
+          tools/release-notes.sh "$(tr -d '[:space:]' < VERSION)" > /dev/null
+      - name: The texts are the same on Linux and Windows
+        run: python3 tools/check-shared-texts.py
+
+  # In Ubuntu 26.04, like the maintainer's machine: the .deb holds a Python
+  # virtual environment, which only works with the Python version (3.14) of
+  # the system it was built on.
+  linux:
+    name: Linux (.deb, AppImage)
+    needs: checks
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: linux
+    steps:
+      - name: Build tools
+        working-directory: /
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates curl file binutils patchelf strace xz-utils zstd \
+            python3 python3-venv python3-pip python3-gi gir1.2-gtk-4.0 \
+            libglib2.0-bin desktop-file-utils procps xvfb xauth ruby ruby-dev build-essential
+          gem install --no-document fpm
+      - uses: actions/checkout@v7
+      - name: Test
+        run: |
+          python3 -m venv --system-site-packages /tmp/tests
+          /tmp/tests/bin/pip install --quiet pytest numpy -r requirements.txt
+          xvfb-run -a /tmp/tests/bin/python -m pytest -q tests
+      - name: Debian package
+        run: ./build-deb.sh --no-version-change --yes
+      - name: Install the package, make a PDF with it, uninstall it
+        run: |
+          apt-get install -y ./planche-contact_*_amd64.deb
+          mkdir -p /tmp/photos
+          /tmp/tests/bin/python -c "from PIL import Image; Image.new('RGB', (640, 480), (90, 140, 200)).save('/tmp/photos/a.jpg')"
+          portfolio -i /tmp/photos -o /tmp/sheets --pdf --language en
+          test -s /tmp/sheets/portfolio.pdf
+          apt-get remove -y planche-contact
+      - name: AppImage (with test)
+        run: ./build-appimage.sh --test
+      - name: Checksum of the package
+        run: |
+          for deb in planche-contact_*_amd64.deb; do sha256sum "$deb" > "$deb.sha256"; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            linux/*.deb
+            linux/*.deb.sha256
+            linux/*.AppImage
+            linux/*.AppImage.sha256
+          retention-days: 1
+          if-no-files-found: error
+
+  rust:
+    name: Windows engine (Rust)
+    needs: checks
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: windows
     steps:
       - uses: actions/checkout@v7
 
@@ -47,7 +130,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix
 
-      # The version pinned in rust-toolchain.toml, with the Windows target.
+      # The version pinned in windows/rust-toolchain.toml, with the Windows target.
       - name: Install the Rust toolchain
         run: |
           channel="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
@@ -76,15 +159,19 @@ jobs:
         with:
           name: engine-windows
           path: |
-            target/${{ env.WINDOWS_TARGET }}/release/planche-contact-engine.exe
-            target/${{ env.WINDOWS_TARGET }}/release/planche-contact-verb.exe
-            target/${{ env.WINDOWS_TARGET }}/release/planche_contact_menu.dll
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche-contact-engine.exe
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche-contact-verb.exe
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche_contact_menu.dll
+          retention-days: 1
           if-no-files-found: error
 
   app:
-    name: Window (C#, WinUI 3)
+    name: Windows window (C#, WinUI 3)
     needs: rust
     runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: windows
     steps:
       - uses: actions/checkout@v7
 
@@ -95,7 +182,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: engine-windows
-          path: engine-windows
+          path: windows/engine-windows
 
       # The same tests as on Linux, with the engine built for Windows.
       - name: Test the core library with the real engine
@@ -168,13 +255,17 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: planche-contact-folder
-          path: dist/planche-contact
+          path: windows/dist/planche-contact
+          retention-days: 1
           if-no-files-found: error
 
   installer:
-    name: Installer
+    name: Windows installer
     needs: app
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: windows
     steps:
       - uses: actions/checkout@v7
 
@@ -186,7 +277,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: planche-contact-folder
-          path: dist/planche-contact
+          path: windows/dist/planche-contact
 
       - name: Build the installer
         run: bash ./build-installer.sh --dist dist/planche-contact
@@ -195,21 +286,25 @@ jobs:
         with:
           name: installer
           path: |
-            dist/planche-contact-*-setup.exe
-            dist/planche-contact-*-setup.exe.sha256
+            windows/dist/planche-contact-*-setup.exe
+            windows/dist/planche-contact-*-setup.exe.sha256
+          retention-days: 1
           if-no-files-found: error
 
   install:
-    name: Install and uninstall (Windows)
+    name: Windows install and uninstall
     needs: installer
     runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: windows
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/download-artifact@v8
         with:
           name: installer
-          path: dist
+          path: windows/dist
 
       # Browsers ask the antivirus of Windows about a downloaded file: what
       # Microsoft Defender says of the installer, with up-to-date signatures.
@@ -245,13 +340,22 @@ jobs:
 
   release:
     name: Draft release
-    needs: [installer, install]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, installer, install]
+    if: >-
+      startsWith(github.ref, 'refs/tags/v')
+      || (github.ref == 'refs/heads/main'
+          && (github.event_name == 'workflow_dispatch'
+              || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:'))))
     runs-on: ubuntu-24.04
     permissions:
       contents: write # to create the draft release
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-packages
+          path: dist
 
       - uses: actions/download-artifact@v8
         with:
@@ -263,13 +367,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="$(tr -d '[:space:]' < VERSION)"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::the tag $GITHUB_REF_NAME does not match the VERSION file ($version)"
-            exit 1
-          fi
-          bash ./tools/release-notes.sh "$version" > release-notes.md
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "$GITHUB_REF_NAME" --notes-file release-notes.md \
-            dist/planche-contact-*-setup.exe \
-            dist/planche-contact-*-setup.exe.sha256
+          find dist -type f
+          tools/draft-release.sh "Planche-Contact" $(find dist -type f)

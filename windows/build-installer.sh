@@ -62,7 +62,7 @@ done
 if [ -n "$APP_DIR" ] && [ -n "$DIST_DIR" ]; then die "--app and --dist are exclusive"; fi
 if [ -z "$APP_DIR" ] && [ -z "$DIST_DIR" ]; then usage; exit 2; fi
 
-VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+VERSION="$(tr -d '[:space:]' < "$ROOT/../VERSION")"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "VERSION must look like 1.2.3 (found: '$VERSION')"
 
 need makensis "sudo apt-get install nsis"

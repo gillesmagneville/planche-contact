@@ -5,10 +5,13 @@ set -euo pipefail
 PACKAGE_NAME="planche-contact"
 MAINTAINER="Gilles MAGNEVILLE <gilles@magneville.fr>"
 DESCRIPTION="Photographic contact sheet generator"
-URL="https://github.com/gillesmagneville/planche-contact-linux"
+URL="https://github.com/gillesmagneville/planche-contact"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$HOME/deb-build/build"
-VERSION_FILE="$PROJECT_DIR/VERSION"
+# The root of the repository, which Linux and Windows share: VERSION, LICENSE,
+# CHANGELOG, code of conduct, tools/.
+REPO_DIR="$(cd "$PROJECT_DIR/.." && pwd)"
+VERSION_FILE="$REPO_DIR/VERSION"
 # ===========================================================
 
 show_help() {
@@ -22,6 +25,7 @@ OPTIONS:
   --minor               Bump the minor number         (e.g. 1.2.3 → 1.3.0)
   --patch               Bump the patch number         (e.g. 1.2.3 → 1.2.4)
   --no-version-change   Rebuild the package without changing the version
+  --yes                 Do not ask for confirmation
   --clean               Clean the build folder and delete every .deb
   --help, -h            Show this help
 
@@ -33,6 +37,7 @@ EOF
 INCREMENT=""
 NO_VERSION_CHANGE=false
 CLEAN=false
+ASSUME_YES=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -40,6 +45,7 @@ while [[ $# -gt 0 ]]; do
         --minor)              INCREMENT="minor"; shift ;;
         --patch)              INCREMENT="patch"; shift ;;
         --no-version-change)  NO_VERSION_CHANGE=true; shift ;;
+        --yes)                ASSUME_YES=true; shift ;;
         --clean)              CLEAN=true; shift ;;
         --help|-h)            show_help; exit 0 ;;
         *)
@@ -138,7 +144,11 @@ else
 fi
 echo "========================================"
 echo ""
-read -p "Build the package in version $NEW_VERSION? [y/N] " CONFIRM
+if [ "$ASSUME_YES" = true ]; then
+    CONFIRM=y
+else
+    read -p "Build the package in version $NEW_VERSION? [y/N] " CONFIRM
+fi
 
 if [[ ! "$CONFIRM" =~ ^[yY]$ ]]; then
     echo "Build cancelled. No file was modified."
@@ -228,7 +238,7 @@ done
 if [ "$MANUALS" -eq 0 ]; then
     echo "Warning: no manual (docs/planche-contact-manual*.html) found - the package will be built without a manual." >&2
 fi
-[ -f "$PROJECT_DIR/LICENSE" ] && cp "$PROJECT_DIR/LICENSE" "$BUILD_DIR/usr/share/$PACKAGE_NAME/"
+[ -f "$REPO_DIR/LICENSE" ] && cp "$REPO_DIR/LICENSE" "$BUILD_DIR/usr/share/$PACKAGE_NAME/"
 
 # The project documentation, in both languages: English by default
 # (README.md, CHANGELOG.md, CODE_OF_CONDUCT.md) and French (README.fr.md,
@@ -237,8 +247,8 @@ fi
 # fpm below.
 mkdir -p "$BUILD_DIR/usr/share/doc/$PACKAGE_NAME"
 for doc in README.md README.fr.md CHANGELOG.md CHANGELOG.fr.md CODE_OF_CONDUCT.md CODE_OF_CONDUCT.fr.md LICENSE; do
-    if [ -f "$PROJECT_DIR/$doc" ]; then
-        cp "$PROJECT_DIR/$doc" "$BUILD_DIR/usr/share/doc/$PACKAGE_NAME/"
+    if [ -f "$REPO_DIR/$doc" ]; then
+        cp "$REPO_DIR/$doc" "$BUILD_DIR/usr/share/doc/$PACKAGE_NAME/"
     fi
 done
 
@@ -365,6 +375,7 @@ echo "   $DEB_FILE"
 if [ "$NO_VERSION_CHANGE" = true ]; then
     echo "   Version unchanged: $NEW_VERSION"
 else
-    echo "$NEW_VERSION" > "$VERSION_FILE"
+    # Everywhere it is written, for Linux and Windows together.
+    "$REPO_DIR/tools/set-version.sh" "$NEW_VERSION"
     echo "   Version recorded: $NEW_VERSION"
 fi

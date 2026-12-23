@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 # The Appx cmdlets come from Windows PowerShell.
 if ($PSVersionTable.PSEdition -eq 'Core') { Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue }
 
-$version = (Get-Content (Join-Path $PSScriptRoot '..\VERSION') -Raw).Trim()
+$version = (Get-Content (Join-Path $PSScriptRoot '..\..\VERSION') -Raw).Trim()
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Planche-Contact'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Planche-Contact'
 # shell-verb/src/plan.rs: CLSID and VERB_KEY.

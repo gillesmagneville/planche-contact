@@ -19,7 +19,7 @@ namespace PlancheContact;
 
 /// <summary>
 /// The main window: the Windows counterpart of the Linux window
-/// (<c>planche-contact-gtk.py</c> of planche-contact-linux), with the same
+/// (<c>planche-contact-gtk.py</c> of the Linux version), with the same
 /// tabs (Generation, Help, About), the same settings, the same texts and the
 /// same behaviour. It never decodes a photo itself: the engine
 /// (<c>engine\planche-contact-engine.exe</c>, engine/ of this repository)

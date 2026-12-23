@@ -9,7 +9,7 @@ reportlab>=4.0
 # Note: the .deb package installs these two dependencies automatically
 # (python3-exifread via apt, rawpy via pip in the postinst script).
 # This section only concerns installations from the sources.
-rawpy>=2.24
+rawpy>=0.24
 exifread>=3.0
 
 # Graphical interface: PyGObject (GTK4) cannot be installed reliably via

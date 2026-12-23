@@ -11,7 +11,7 @@
 
   <!-- The texts of the interface are those of the engine and of the Linux
        window: the Python dictionaries of locales/ (the same files as in
-       planche-contact-linux), embedded as they are and read at startup
+       linux/portfolio/locales), embedded as they are and read at startup
        (Localization/Strings.cs). Nothing generated. -->
   <ItemGroup>
     <EmbeddedResource Include="../../locales/en.py;../../locales/fr.py;../../locales/de.py;../../locales/es.py"

@@ -4,7 +4,7 @@
 //! The texts are those of the Linux version, kept as they are in
 //! `locales/xx.py` (one Python dictionary per language) and embedded in the
 //! executable: the window (app/) reads the very same files, and a language
-//! file can be copied over from planche-contact-linux without any change.
+//! file can be copied over from linux/portfolio/locales without any change.
 //!
 //! Only the shape of those files is understood: one `"key": "value",` entry
 //! per line, double-quoted strings with the usual escapes, comments and blank
