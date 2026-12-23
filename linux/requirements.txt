@@ -1,0 +1,18 @@
+# Main dependencies
+Pillow>=10.0
+reportlab>=4.0
+
+# Support for RAW files (.cr2, .cr3, .nef, .dng, .arw...)
+# Optional: without these packages, RAW files are ignored (with a
+# warning in the logs) but the rest of the application works.
+#
+# Note: the .deb package installs these two dependencies automatically
+# (python3-exifread via apt, rawpy via pip in the postinst script).
+# This section only concerns installations from the sources.
+rawpy>=2.24
+exifread>=3.0
+
+# Graphical interface: PyGObject (GTK4) cannot be installed reliably via
+# pip on every distribution. Install it with your system's package
+# manager, for example on Debian/Ubuntu:
+#   sudo apt install python3-gi gir1.2-gtk-4.0
