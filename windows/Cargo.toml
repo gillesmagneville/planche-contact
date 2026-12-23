@@ -6,7 +6,7 @@ resolver = "2"
 members = ["engine", "shell-verb", "shell-menu"]
 
 [workspace.package]
-version = "5.3.1"
+version = "5.3.2"
 edition = "2021"
 license = "GPL-3.0-only"
 repository = "https://github.com/gillesmagneville/planche-contact"
