@@ -4,8 +4,9 @@
 
 This document is the complete technical reference for anyone (human or
 AI) taking over this project. It covers the whole project: the common engine,
-the graphical interface, and the Linux packaging. The Windows version is a
-separate project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (see §4.3).
+the graphical interface, and the Linux packaging. The Windows version is in
+[`../windows/`](../windows/PROJECT_CONTEXT.md) (see §4.3). Paths start from the
+`linux/` folder.
 
 ---
 
@@ -29,8 +30,8 @@ Supported photo formats: JPEG, PNG, TIFF, BMP, WEBP, HEIC/HEIF, and
 RAW (CR2, CR3, NEF, DNG, ARW).
 
 Platforms: Linux (Debian/Ubuntu, `.deb` package, and an AppImage for any
-distribution). **Windows** has its own project,
-[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (an engine in Rust, a native
+distribution). **Windows** has its own version,
+[`../windows/`](../windows/README.md) (an engine in Rust, a native
 WinUI 3 window), which makes the same sheets from the same settings and the
 same texts: see §4.3.
 
@@ -44,14 +45,14 @@ The project is structured in **two strictly separated layers**:
 
 1. **The engine (`portfolio/`)**: 100% pure Python, no dependency on the
    graphical interface. Usable on its own as a CLI. It is the reference of
-   the engine of the Windows version, a separate project (see §4.3).
+   the engine of the Windows version (see §4.3).
 2. **The graphical interface (`planche-contact-gtk.py`)**: GTK4 (PyGObject),
    a single file. It calls the engine either through a direct import (previews),
    or as a subprocess (generation, so as never to freeze the interface).
 
-Packaging is separate for each format of this repository: `build-deb.sh`
-(`.deb`) and `build-appimage.sh` (AppImage). The Windows packaging belongs to
-the `planche-contact-windows` repository.
+Packaging is separate for each format: `build-deb.sh`
+(`.deb`) and `build-appimage.sh` (AppImage). The Windows packaging is in
+`../windows/`.
 
 ### 2.2 The engine (`portfolio/`)
 
@@ -173,7 +174,7 @@ Main components:
 ## 3. Directory layout
 
 ```
-planche-contact-linux/
+linux/
 ├── planche-contact-gtk.py          # GTK4 interface
 ├── planche-contact-gtk             # Launch wrapper (Linux)
 ├── build-deb.sh                    # .deb package build (Linux)
@@ -224,7 +225,7 @@ exist in the current `portfolio.py`).
 |---|---|---|
 | Pillow | ≥ 10.0 | Image processing |
 | reportlab | ≥ 4.0 | PDF generation |
-| rawpy | ≥ 2.24 | RAW decoding (bundles LibRaw). Optional: without it, RAW files are skipped with a warning |
+| rawpy | ≥ 0.24 | RAW decoding (bundles LibRaw). Optional: without it, RAW files are skipped with a warning |
 | exifread | ≥ 3.0 | EXIF reading of RAW files (PIL cannot do it) |
 | PyGObject (`gi`) | — | GTK4 bindings. Cannot be reliably installed through pip: system package (`python3-gi`) |
 
@@ -235,24 +236,25 @@ exist in the current `portfolio.py`).
 - `python3-exifread` (apt) + `rawpy` (pip) installed automatically into the bundled venv by `build-deb.sh`
 - `metainfo/planche-contact.metainfo.xml` (AppStream metadata), installed by `build-deb.sh` into `/usr/share/metainfo/` — needed for App Center (PackageKit + AppStream, since Ubuntu 26.04) to fully recognize the package (size, enriched description) instead of limiting itself to the `.desktop` file
 
-### 4.3 The Windows version (separate project)
+### 4.3 The Windows version (`../windows/`)
 
-The Windows version lives in its own repository,
-[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): an engine in Rust (a rewrite, rule for rule,
+The Windows version is in `../windows/`: an engine in Rust (a rewrite, rule for rule,
 of `portfolio/`), a native window (C#, WinUI 3), an entry in the File Explorer
-menu and a per-user installer. It was part of this repository up to version
-5.3.0 (the history stays in `CHANGELOG.md`).
+menu and a per-user installer. The two versions were in two
+repositories, `planche-contact-linux` and `planche-contact-windows`, until they
+were brought together in December 2026.
 
-What the two projects share, and what to do when this repository changes:
+What the two versions share, and what to do when this one changes:
 
 - **The results**: same layouts, captions, themes, watermark, profiles, PDF,
   HTML gallery and CSV. A change of behaviour of the engine (`portfolio/`) is
-  carried over by hand to the Windows engine.
-- **The texts**: `portfolio/locales/*.py` are copied unchanged into the
-  Windows repository. A new or changed text is copied there too.
+  carried over by hand to the Windows engine, in the same pull request.
+- **The texts**: `portfolio/locales/*.py` are found word for word in
+  `../windows/locales/` (`tools/check-shared-texts.py` compares them). A new or
+  changed text is copied there too.
 - **The settings file** (`~/.config/planche-contact/settings.json` on Linux)
   has the same keys on both systems.
-- **The manuals** (`docs/`) exist in the same four languages; each project
+- **The manuals** (`docs/`) exist in the same four languages; each version
   has its own, the Windows one describing the Windows window.
 
 ---
@@ -495,6 +497,9 @@ What the two projects share, and what to do when this repository changes:
   from `origin/main` at that precise moment rather than relying on a
   value seen earlier in the conversation - an oversight here would amount to
   making the displayed version number regress.
+  `VERSION` is at the root of the repository, common to Linux and Windows:
+  `build-deb.sh` bumps it with `../tools/set-version.sh`, which carries it
+  everywhere it is written.
 - **Code delivery**: complete files systematically, never a partial
   diff/patch (working convention established with the maintainer).
 - **"View results" working on what already exists**
@@ -586,6 +591,7 @@ without knowing the reason):
 | Main window: natural minimum size, no forced size | Explicit request: open as small as possible while remaining resizable |
 | Repository renamed `planche-contact-linux` → `planche-contact` | The project has no longer been Linux-only since the Windows port |
 | The Windows packaging and the Windows-only code were removed from this repository (2026-11-30): `windows/`, `build-windows.ps1`, the PyInstaller start-up code and `--run-cli`, `os.startfile()`, the list of drives of the folder chooser, the Windows font path | The Windows version is made in `planche-contact-windows`; keeping an older Windows build here would offer two different Windows programs. The history up to 5.3.0 stays in `CHANGELOG.md` |
+| Repositories `planche-contact-linux` and `planche-contact-windows` brought together in `planche-contact` (December 2026): `linux/`, `windows/`, one version, one CI and one release | A change is made on both sides in the same pull request, and the packages of both systems come out together. The history of both repositories is kept; the `(#N)` numbers of the old commits refer to the pull requests of the old repositories |
 | Repository renamed back `planche-contact` → `planche-contact-linux` (2026-11-27) | The native Windows version (Rust engine, C# WinUI 3 window) lives in its own repository, `planche-contact-windows`, as Convert images does |
 | `fpm` (`build-deb.sh`): maintenance scripts through `--after-install`/`--after-remove`, never a `DEBIAN/` folder in the `-C` sources | Unlike native `dpkg-deb --build`, `fpm` never treats a folder named `DEBIAN/` among its sources specially: such a folder ends up as inert data content (installed as is on the target machine), never recognized as maintenance scripts nor run by dpkg |
 | GTK4 + Xvfb installable via `apt` in Claude's Linux sandbox | Makes it possible to **actually run** `planche-contact-gtk.py` (not just check its syntax): `apt-get install gir1.2-gtk-4.0 python3-gi`, then `Xvfb :99 & DISPLAY=:99 python3 script.py`. Drive the app by direct introspection of the widgets (`app.win`, `app.run_button.get_label()`, `dropdown.set_selected(i)`...) via `GLib.timeout_add()` after `app.connect("activate", ...)`, rather than a dedicated UI automation tool. **Xvfb never survives between two separate tool calls** (like test HTTP servers): start Xvfb and launch the Python script in the **same** shell command, never two separate commands (`xvfb-run -a cmd...` handles this automatically, preferable to a manual `Xvfb &`) |

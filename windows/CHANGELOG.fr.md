@@ -4,6 +4,8 @@
 
 🇬🇧 [English version](CHANGELOG.md)
 
+> Historique de la version Windows jusqu'à la 5.3.1. La suite, commune à Linux et à Windows, est dans le [CHANGELOG](../CHANGELOG.fr.md) à la racine du dépôt.
+
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
@@ -13,8 +15,6 @@ Chaque version a une section dont le titre est sa date et sa version, sous
 cette forme exacte : `## 2026-11-27 — v5.3.0`. Les notes de version publiées
 sur GitHub en sont tirées (voir « Publier une version » dans
 `CONTRIBUTING.fr.md`).
-
-## [Non publié]
 
 ## 2026-11-29 — v5.3.1
 

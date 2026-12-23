@@ -4,8 +4,9 @@
 
 Ce document sert de référence technique complète pour quiconque (humain ou
 IA) reprend ce projet. Il couvre l'ensemble du projet : le moteur commun,
-l'interface graphique, et l'empaquetage Linux. La version Windows est un
-projet séparé, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (voir §4.3).
+l'interface graphique, et l'empaquetage Linux. La version Windows
+est dans [`../windows/`](../windows/PROJECT_CONTEXT.fr.md) (voir §4.3). Les
+chemins partent du dossier `linux/`.
 
 ---
 
@@ -29,8 +30,8 @@ Formats de photos pris en charge : JPEG, PNG, TIFF, BMP, WEBP, HEIC/HEIF, et
 RAW (CR2, CR3, NEF, DNG, ARW).
 
 Plateformes : Linux (Debian/Ubuntu, paquet `.deb`, et AppImage pour toute
-distribution). **Windows** a son propre projet,
-[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (un moteur en Rust, une fenêtre
+distribution). **Windows** a sa propre version,
+[`../windows/`](../windows/README.fr.md) (un moteur en Rust, une fenêtre
 native WinUI 3), qui fait les mêmes planches à partir des mêmes réglages et
 des mêmes textes : voir §4.3.
 
@@ -44,14 +45,14 @@ Le projet est structuré en **deux couches strictement séparées** :
 
 1. **Le moteur (`portfolio/`)** : 100 % Python pur, aucune dépendance à
    l'interface graphique. Utilisable seul en CLI. Elle sert de référence au
-   moteur de la version Windows, un projet séparé (voir §4.3).
+   moteur de la version Windows (voir §4.3).
 2. **L'interface graphique (`planche-contact-gtk.py`)** : GTK4 (PyGObject),
    un seul fichier. Elle appelle le moteur soit en l'import direct (aperçus),
    soit en sous-processus (génération, pour ne jamais geler l'interface).
 
-Le packaging est propre à chaque format de ce dépôt : `build-deb.sh`
-(`.deb`) et `build-appimage.sh` (AppImage). Le packaging Windows appartient au
-dépôt `planche-contact-windows`.
+Le packaging est propre à chaque format : `build-deb.sh`
+(`.deb`) et `build-appimage.sh` (AppImage). Le packaging Windows est dans
+`../windows/`.
 
 ### 2.2 Le moteur (`portfolio/`)
 
@@ -173,7 +174,7 @@ Composants principaux :
 ## 3. Arborescence
 
 ```
-planche-contact-linux/
+linux/
 ├── planche-contact-gtk.py          # Interface GTK4
 ├── planche-contact-gtk             # Wrapper de lancement (Linux)
 ├── build-deb.sh                    # Build du paquet .deb (Linux)
@@ -224,7 +225,7 @@ bel et bien dans `portfolio.py` actuel).
 |---|---|---|
 | Pillow | ≥ 10.0 | Traitement d'image |
 | reportlab | ≥ 4.0 | Génération PDF |
-| rawpy | ≥ 2.24 | Décodage RAW (bundle LibRaw). Optionnel : sans lui, les RAW sont ignorés avec un avertissement |
+| rawpy | ≥ 0.24 | Décodage RAW (bundle LibRaw). Optionnel : sans lui, les RAW sont ignorés avec un avertissement |
 | exifread | ≥ 3.0 | Lecture EXIF des fichiers RAW (PIL ne le sait pas faire) |
 | PyGObject (`gi`) | — | Liaisons GTK4. Non installable de façon fiable via pip : paquet système (`python3-gi`) |
 
@@ -235,27 +236,28 @@ bel et bien dans `portfolio.py` actuel).
 - `python3-exifread` (apt) + `rawpy` (pip) installés automatiquement dans le venv embarqué par `build-deb.sh`
 - `metainfo/planche-contact.metainfo.xml` (métadonnées AppStream), installé par `build-deb.sh` dans `/usr/share/metainfo/` — nécessaire pour qu'App Center (PackageKit + AppStream, depuis Ubuntu 26.04) reconnaisse pleinement le paquet (taille, description enrichie) au lieu de se limiter au `.desktop`
 
-### 4.3 La version Windows (projet séparé)
+### 4.3 La version Windows (`../windows/`)
 
-La version Windows vit dans son propre dépôt,
-[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) : un moteur en Rust (une réécriture, règle
+La version Windows est dans `../windows/` : un moteur en Rust (une réécriture, règle
 pour règle, de `portfolio/`), une fenêtre native (C#, WinUI 3), une entrée
 dans le menu de l'Explorateur de fichiers et un installeur par utilisateur.
-Elle faisait partie de ce dépôt jusqu'à la version 5.3.0 (l'historique reste
-dans `CHANGELOG.fr.md`).
+Les deux versions étaient dans deux dépôts, `planche-contact-linux` et
+`planche-contact-windows`, jusqu'à leur réunion en décembre 2026.
 
-Ce que les deux projets partagent, et ce qu'il faut faire quand ce dépôt
+Ce que les deux versions partagent, et ce qu'il faut faire quand celle-ci
 change :
 
 - **Les résultats** : mêmes gabarits, légendes, thèmes, filigrane, profils,
   PDF, galerie HTML et CSV. Un changement de comportement du moteur
-  (`portfolio/`) est reporté à la main dans le moteur Windows.
-- **Les textes** : `portfolio/locales/*.py` sont copiés tels quels dans le
-  dépôt Windows. Un texte nouveau ou modifié y est copié aussi.
+  (`portfolio/`) est reporté à la main dans le moteur Windows, dans la même
+  pull request.
+- **Les textes** : `portfolio/locales/*.py` se retrouvent mot pour mot dans
+  `../windows/locales/` (`tools/check-shared-texts.py` les compare). Un texte
+  nouveau ou modifié y est copié aussi.
 - **Le fichier de réglages** (`~/.config/planche-contact/settings.json` sous
   Linux) a les mêmes clés sur les deux systèmes.
 - **Les manuels** (`docs/`) existent dans les mêmes quatre langues ; chaque
-  projet a le sien, celui de Windows décrivant la fenêtre Windows.
+  version a le sien, celui de Windows décrivant la fenêtre Windows.
 
 ---
 
@@ -499,6 +501,9 @@ change :
   depuis `origin/main` à ce moment précis plutôt que de se fier à une
   valeur vue plus tôt dans la conversation - un oubli ici reviendrait à
   faire régresser le numéro de version affiché.
+  `VERSION` est à la racine du dépôt, commun à Linux et à Windows :
+  `build-deb.sh` l'augmente avec `../tools/set-version.sh`, qui le reporte
+  partout où il est écrit.
 - **Livraison de code** : fichiers complets systématiquement, jamais de
   diff/patch partiel (convention de travail établie avec le mainteneur).
 - **"Afficher les résultats" opérant sur ce qui existe déjà**
@@ -595,6 +600,7 @@ en cause sans en connaître la raison) :
 | Fenêtre principale : taille naturelle minimale, pas de taille forcée | Demande explicite : s'ouvrir aussi petite que possible tout en restant redimensionnable |
 | Dépôt renommé `planche-contact-linux` → `planche-contact` | Le projet n'est plus Linux-only depuis le portage Windows |
 | La partie Windows (empaquetage et code propre à Windows) a été retirée de ce dépôt (2026-11-30) : `windows/`, `build-windows.ps1`, le code de démarrage PyInstaller et `--run-cli`, `os.startfile()`, la liste des lecteurs du sélecteur de dossier, le chemin de police Windows | La version Windows se fait dans `planche-contact-windows` ; garder ici un ancien build Windows donnerait deux programmes Windows différents. L'historique jusqu'à 5.3.0 reste dans `CHANGELOG.fr.md` |
+| Dépôts `planche-contact-linux` et `planche-contact-windows` réunis dans `planche-contact` (décembre 2026) : `linux/`, `windows/`, une version, une CI et une release communes | Un changement se fait des deux côtés dans la même pull request, et les paquets des deux systèmes sortent ensemble. L'historique des deux dépôts est conservé ; les numéros `(#N)` des anciens commits renvoient aux pull requests des anciens dépôts |
 | Dépôt renommé à nouveau `planche-contact` → `planche-contact-linux` (2026-11-27) | La version Windows native (moteur Rust, fenêtre C# WinUI 3) a son propre dépôt, `planche-contact-windows`, comme Convert images |
 | `fpm` (`build-deb.sh`) : scripts de maintenance via `--after-install`/`--after-remove`, jamais un dossier `DEBIAN/` dans les sources `-C` | Contrairement à `dpkg-deb --build` natif, `fpm` ne traite jamais spécialement un dossier nommé `DEBIAN/` parmi ses sources : un tel dossier finit comme contenu de données inerte (installé tel quel sur la machine cible), jamais reconnu comme scripts de maintenance ni exécuté par dpkg |
 | GTK4 + Xvfb installables via `apt` dans le bac à sable Linux de Claude | Permet d'**exécuter réellement** `planche-contact-gtk.py` (pas juste vérifier sa syntaxe) : `apt-get install gir1.2-gtk-4.0 python3-gi`, puis `Xvfb :99 & DISPLAY=:99 python3 script.py`. Piloter l'appli par introspection directe des widgets (`app.win`, `app.run_button.get_label()`, `dropdown.set_selected(i)`...) via `GLib.timeout_add()` après `app.connect("activate", ...)`, plutôt qu'un outil d'automatisation UI dédié. **Xvfb ne survit jamais entre deux appels d'outil séparés** (comme les serveurs HTTP de test) : démarrer Xvfb et lancer le script Python dans la **même** commande shell, jamais deux commandes séparées (`xvfb-run -a cmd...` gère ça automatiquement, préférable à un `Xvfb &` manuel) |

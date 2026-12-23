@@ -11,7 +11,7 @@ JPEG contact sheets, a PDF with selectable text, a paginated HTML gallery
 and a CSV index.
 
 It is the Windows version of
-[planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux).
+[Planche-Contact](../README.md).
 The two projects share their purpose, their settings, their results and
 their texts; each has the window and the integration that belong to its
 system. It is built the same way as
@@ -37,7 +37,7 @@ runtime, was slow to start, foreign-looking on
 Windows, needed administrator rights, and its File Explorer menu entry was
 a C++ DLL loaded into File Explorer.
 
-This repository replaces it with programs written for Windows, while
+This folder replaces it with programs written for Windows, while
 keeping what the user knows: the same settings, the same results, the same
 texts, the same settings file.
 
@@ -111,8 +111,9 @@ the window uses: each pair has a test that fails when they disagree.
 * **The settings file of the earlier version is kept**
   (`%USERPROFILE%\.config\planche-contact\settings.json`, same keys), so an
   upgrade keeps the last folders and the language.
-* **Separate repositories** for Linux and Windows, at the price of carrying
-  changes over by hand; the tables of `ARCHITECTURE.md` say where.
+* **One repository** for Linux and Windows since December 2026 (two
+  before): a change is made on both sides in the same pull request; the
+  tables of `ARCHITECTURE.md` say where.
 
 ---
 

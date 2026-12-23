@@ -46,7 +46,7 @@ Trois programmes séparés, volontairement :
 ## Le moteur (`engine/`)
 
 Une réécriture en Rust du moteur Python de
-[planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux)
+[`linux/`](../linux/)
 (`portfolio/`), module par module :
 
 | Module Rust | Équivalent Python | Rôle |
@@ -206,12 +206,12 @@ Contenu installé :
 | La classe, la DLL ou le nom du paquet de l'entrée Windows 11 | `shell-menu/src/lib.rs` et `shell-menu/packaging/AppxManifest.template.xml` (un test les compare), `shell-verb/src/package.rs`, `tools/check-install.ps1` |
 | Une liste de choix du moteur (`info`) | `Choices` dans `app/PlancheContact.Core/Profile.cs` (un test les compare) |
 | Une commande ou un événement du moteur | `app/PlancheContact.Core/Engine/`, et `PROTOCOL_VERSION` si une forme change |
-| `locales/*.py` | Rien ici : reprendre les fichiers Linux tels quels |
-| La version | `tools/set-version.sh X.Y.Z` (VERSION, Cargo.toml, Cargo.lock) |
+| `locales/*.py` | `linux/portfolio/locales/*.py`, et réciproquement (`tools/check-shared-texts.py` les compare) |
+| La version | `tools/set-version.sh X.Y.Z`, à la racine du dépôt (VERSION, Cargo.toml, Cargo.lock, README, CHANGELOG) |
 
 ## Intégration continue
 
-`.github/workflows/build.yml`, à chaque pull request :
+`.github/workflows/build.yml` (à la racine du dépôt, pour Linux et Windows), à chaque pull request :
 
 1. **rust** (Linux) : `cargo test`, compilation croisée du moteur et du
    gestionnaire, vérification qu'aucun ne dépend d'une DLL MinGW.

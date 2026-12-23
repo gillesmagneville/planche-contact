@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/github-readme-icon.png" alt="Planche-Contact" width="180">
+  <img src="linux/screenshots/github-readme-icon.png" alt="Planche-Contact" width="180">
 </p>
 
 <h1 align="center">Planche-Contact</h1>
@@ -14,10 +14,10 @@
 
 <p align="center">
 
-![GitHub release](https://img.shields.io/github/v/release/gillesmagneville/planche-contact-linux)
-![GitHub stars](https://img.shields.io/github/stars/gillesmagneville/planche-contact-linux)
-![GitHub forks](https://img.shields.io/github/forks/gillesmagneville/planche-contact-linux)
-![GitHub issues](https://img.shields.io/github/issues/gillesmagneville/planche-contact-linux)
+![GitHub release](https://img.shields.io/github/v/release/gillesmagneville/planche-contact)
+![GitHub stars](https://img.shields.io/github/stars/gillesmagneville/planche-contact)
+![GitHub forks](https://img.shields.io/github/forks/gillesmagneville/planche-contact)
+![GitHub issues](https://img.shields.io/github/issues/gillesmagneville/planche-contact)
 
 </p>
 
@@ -25,9 +25,10 @@
 
 ![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![Platform](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-orange)
-[![Windows](https://img.shields.io/badge/Windows-planche--contact--windows-0078D6)](https://github.com/gillesmagneville/planche-contact-windows)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![GTK](https://img.shields.io/badge/GTK-4-3584E4)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB)
+![Rust](https://img.shields.io/badge/Rust-WinUI%203-B7410E)
 ![Status](https://img.shields.io/badge/Status-Stable-success)
 
 </p>
@@ -44,46 +45,36 @@ Generate high-resolution contact sheets, PDF documents, responsive HTML gallerie
 
 ## Download
 
-**Latest stable release: [v5.3.1](https://github.com/gillesmagneville/planche-contact-linux/releases/tag/v5.3.1)**
+**Latest stable release: [v5.3.1](https://github.com/gillesmagneville/planche-contact/releases/tag/v5.3.1)**
 
-Planche-Contact is available as ready-to-use packages for Linux. **Windows** has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
+Planche-Contact is available as ready-to-use packages for Linux and for Windows, published together under the same version number. Each file comes with its `.sha256` fingerprint.
 
 ### Linux
 
-**Debian / Ubuntu — 64-bit**
+**Ubuntu 26.04 — 64-bit**
 
-[Download `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
+[Download `planche-contact_5.3.1_amd64.deb`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact_5.3.1_amd64.deb)
 
 ```bash
 sudo apt install ./planche-contact_5.3.1_amd64.deb
 ```
 
-SHA-256:
-
-```text
-a4a33b3d7545f75a7060488a8c179cf2328a7ac36fdf85aaf7885f18293c2a37
-```
-
 **Any Linux distribution — AppImage**
 
-[Download `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact-linux/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
+[Download `Planche-Contact-5.3.1-x86_64.AppImage`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/Planche-Contact-5.3.1-x86_64.AppImage)
 
 ```bash
 chmod +x Planche-Contact-5.3.1-x86_64.AppImage
 ./Planche-Contact-5.3.1-x86_64.AppImage
 ```
 
-SHA-256:
-
-```text
-a17f9feed07323c2fa9140912ee5ddd46961da1b6cce3a764e278950295fe771
-```
-
-A single file that bundles Python, GTK 4 and every library Planche-Contact needs: nothing to install. Details and build: [AppImage](#appimage-any-linux-distribution).
+A single file that bundles Python, GTK 4 and every library Planche-Contact needs: nothing to install. Details: [linux/README.md](linux/README.md).
 
 ### Windows
 
-The Windows version is a separate project, with its own installer: [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), [Releases page](https://github.com/gillesmagneville/planche-contact-windows/releases).
+**Windows 10 (1809 or later) and 11 — 64-bit**
+
+[Download `planche-contact-5.3.1-setup.exe`](https://github.com/gillesmagneville/planche-contact/releases/download/v5.3.1/planche-contact-5.3.1-setup.exe) and run it. The installer is not signed: if SmartScreen warns, click **More info**, then **Run anyway**. Details: [windows/README.md](windows/README.md).
 
 If you simply want to use Planche-Contact, **you do not need to build it from source**.
 
@@ -169,7 +160,7 @@ Generate CSV indexes containing image information for further processing or arch
 
 ### Right-click from your file manager
 
-Right-click a folder, or a selection of photos, and choose **Open in Planche-Contact**: the program opens with that folder, or with only those photos. Available in Nautilus (Linux, `.deb` package). The Windows version has its own entry in the File Explorer menu: see [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows).
+Right-click a folder, or a selection of photos, and choose **Open in Planche-Contact**: the program opens with that folder, or with only those photos. Available in Nautilus (Linux, `.deb` package) and in the Windows File Explorer.
 
 ### Command Line Interface
 
@@ -177,12 +168,12 @@ Use Planche-Contact from scripts or automated workflows through its command-line
 
 ### Linux and Windows
 
-This repository is the Linux version. The Windows version, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows), is a separate project that makes the same sheets from the same settings.
+Both versions are in this repository and make the same sheets from the same settings, with the same texts: the [Linux](linux/README.md) version (Python engine, GTK 4 window) and the [Windows](windows/README.md) version (Rust engine, native WinUI 3 window).
 
 ---
 
 <p align="center">
-<img src="screenshots/main-window.png" width="1100" alt="Main Window">
+<img src="linux/screenshots/main-window.png" width="1100" alt="Main Window">
 </p>
 
 ---
@@ -195,7 +186,6 @@ This repository is the Linux version. The Windows version, [planche-contact-wind
 - [Supported RAW Formats](#supported-raw-formats)
 - [Installation](#installation)
 - [Build from Source](#build-from-source)
-- [Windows Version](#windows-version)
 - [Documentation](#documentation)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -241,7 +231,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>Main Window</b><br><br>
 
-<img src="screenshots/main-window.png" alt="Main Window">
+<img src="linux/screenshots/main-window.png" alt="Main Window">
 
 </td>
 
@@ -249,7 +239,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>Advanced Settings</b><br><br>
 
-<img src="screenshots/advanced-settings.png" alt="Advanced Settings">
+<img src="linux/screenshots/advanced-settings.png" alt="Advanced Settings">
 
 </td>
 
@@ -261,7 +251,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>Generated Contact Sheet</b><br><br>
 
-<img src="screenshots/contact-sheet.png" alt="Contact Sheet">
+<img src="linux/screenshots/contact-sheet.png" alt="Contact Sheet">
 
 </td>
 
@@ -269,7 +259,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>Responsive HTML Gallery</b><br><br>
 
-<img src="screenshots/html-gallery.png" alt="HTML Gallery">
+<img src="linux/screenshots/html-gallery.png" alt="HTML Gallery">
 
 </td>
 
@@ -281,7 +271,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>HTML Image Viewer</b><br><br>
 
-<img src="screenshots/html-viewer.png" alt="HTML Image Viewer">
+<img src="linux/screenshots/html-viewer.png" alt="HTML Image Viewer">
 
 </td>
 
@@ -289,7 +279,7 @@ Ideal for photographers, museums, archives, studios and image collections.
 
 <b>Generated PDF</b><br><br>
 
-<img src="screenshots/pdf-preview.png" alt="PDF">
+<img src="linux/screenshots/pdf-preview.png" alt="PDF">
 
 </td>
 
@@ -327,9 +317,9 @@ This makes Planche-Contact particularly useful when you simply want to **present
 
 # What's new?
 
-The **Windows version** now has its own project, [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows): this repository no longer contains the Windows packaging (see the [CHANGELOG](CHANGELOG.md)).
+The Linux and Windows versions are together again in **one repository**, with a common version and a common download page. They used to be in [planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux) and [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) (see the [CHANGELOG](CHANGELOG.md)).
 
-Version **5.3.1** is a maintenance release of the Linux version: the "Theme" menu of the window opens on **System**, the main window no longer needs scrolling on a usual screen, and installing or uninstalling the `.deb` package now really restarts Nautilus, so that the **Open in Planche-Contact** entry appears or disappears at once.
+Version **5.3.1** is a maintenance release. On Linux, the "Theme" menu of the window opens on **System**, the main window no longer needs scrolling on a usual screen, and installing or uninstalling the `.deb` package now really restarts Nautilus, so that the **Open in Planche-Contact** entry appears or disappears at once. On Windows, the menu entry is on the first level of the Windows 11 menu, and the window has the layout of the Linux one.
 
 Version **5.3.0** adds an **Open in Planche-Contact** entry to the right-click menu of the file manager: on a folder, or on a selection of photos, in Nautilus (Linux, `.deb` package) and in the Windows Explorer (first level of the Windows 11 menu). The program opens with that folder, or with only those photos, and the results are generated in the same folder. The command line gains `--files-from`, which processes a list of photos.
 
@@ -347,7 +337,7 @@ Highlights include:
 - **AppImage**: a single file for any Linux distribution, with its SHA-256 checksum
 - Bilingual documentation (English / French) and all four manuals shipped in the packages
 
-See the complete [release notes](https://github.com/gillesmagneville/planche-contact-linux/releases) for the full list of changes of each version.
+See the complete [release notes](https://github.com/gillesmagneville/planche-contact/releases) for the full list of changes of each version.
 
 ---
 
@@ -364,95 +354,23 @@ Planche-Contact supports RAW files through **LibRaw**, ensuring compatibility wi
 
 # Installation
 
-Download the latest **.deb** package from the **Releases** page.
-
-```bash
-sudo apt install ./planche-contact_<version>_amd64.deb
-```
-
-The package adds an **Open in Planche-Contact** entry to the right-click menu
-of Nautilus (on a folder, on a selection of photos, or on the background of a
-folder). It relies on the `python3-nautilus` package, which the package
-recommends: if it is missing, `sudo apt install python3-nautilus`, then
-`nautilus -q` (the installation already restarts Nautilus). The AppImage does
-not include this entry.
-
-## AppImage (any Linux distribution)
-
-A single self-contained file that bundles Python, GTK 4 and all the libraries Planche-Contact needs, including the C library: it does not depend on the packages — or the version — of the distribution it runs on.
-
-```bash
-chmod +x Planche-Contact-<version>-x86_64.AppImage
-./Planche-Contact-<version>-x86_64.AppImage
-```
-
-Check the download against the `.sha256` file published next to it:
-
-```bash
-sha256sum -c Planche-Contact-<version>-x86_64.AppImage.sha256
-```
-
-The same file gives access to the command line interface:
-
-```bash
-./Planche-Contact-<version>-x86_64.AppImage portfolio -i ~/Photos -o ~/Contact-sheets --pdf
-```
-
-If your system cannot mount AppImages (no FUSE), let the file unpack itself for the run:
-
-```bash
-APPIMAGE_EXTRACT_AND_RUN=1 ./Planche-Contact-<version>-x86_64.AppImage
-```
-
-**Build it yourself** (Debian / Ubuntu):
-
-```bash
-sudo apt install python3 python3-venv python3-gi gir1.2-gtk-4.0 patchelf binutils curl strace
-cd planche-contact-linux
-./build-appimage.sh --test
-```
-
-This produces `Planche-Contact-<version>-<arch>.AppImage` and its `.sha256` at the root of the project (`--test` then runs a real PDF generation and starts the interface under a virtual display; add `xvfb` to the packages above for that last step). The script downloads `quick-sharun` from the [Anylinux-AppImages](https://github.com/pkgforge-dev/Anylinux-AppImages) project, at a fixed commit that was read beforehand, and **checks its SHA-256 before running it**: if the script is not the expected one, the build stops instead of running code nobody has read.
-
-- The interface is drawn with GTK's software renderer (Cairo): no OpenGL, Vulkan or graphics driver is needed, and the graphics libraries of the host are not loaded.
-- The AppImage is built for the architecture of the machine that builds it (`x86_64`, `aarch64`...).
-- Status: built on Ubuntu 24.04 (x86_64), tested under a virtual X display and on the maintainer's machine. Other distributions and Wayland have not been tested yet — feedback is welcome.
+- **Linux** (`.deb`, AppImage, Nautilus menu entry, command line): [linux/README.md](linux/README.md)
+- **Windows** (installer, File Explorer menu, command line): [windows/README.md](windows/README.md)
 
 ---
 
 # Build from Source
 
-Clone the repository.
-
 ```bash
-git clone https://github.com/gillesmagneville/planche-contact-linux.git
+git clone https://github.com/gillesmagneville/planche-contact.git
+cd planche-contact
 ```
 
-Enter the project directory.
-
-```bash
-cd planche-contact-linux
-```
-
-Install the required dependencies.
-
-Run the application.
-
----
-
-# Windows Version
-
-The Windows version of Planche-Contact is a **separate project**:
-[planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows). It is made for Windows 10 and 11: an engine
-written in Rust, a native window (WinUI 3), an **Open in Planche-Contact**
-entry in the File Explorer menu, and an installer for the current user, which
-needs no administrator rights. It makes the same contact sheets, PDF, HTML
-galleries and CSV indexes from the same settings, with the same texts in the
-four languages of the program. Download it from its
-[Releases page](https://github.com/gillesmagneville/planche-contact-windows/releases).
-
-Up to version 5.3.0, the Windows version was built from this repository (see
-the [CHANGELOG](CHANGELOG.md)).
+| Folder | Content |
+|--------|---------|
+| [`linux/`](linux/README.md) | The Linux version: Python engine, GTK 4 window, `.deb` and AppImage |
+| [`windows/`](windows/README.md) | The Windows version: Rust engine, WinUI 3 window, File Explorer menu, installer |
+| `tools/` | The common scripts: version number, release notes, draft release, check of the common texts |
 
 ---
 
@@ -461,11 +379,14 @@ the [CHANGELOG](CHANGELOG.md)).
 | File | Description |
 |------|-------------|
 | [README.md](README.md) · [🇫🇷](README.fr.md) | Project overview |
-| User manual — [English](docs/planche-contact-manual.en.html) · [Français](docs/planche-contact-manual.html) · [Deutsch](docs/planche-contact-manual.de.html) · [Español](docs/planche-contact-manual.es.html) | Full user manual (also opened by the app's "Help" tab) |
-| [planche-contact-windows](https://github.com/gillesmagneville/planche-contact-windows) | The Windows version, a separate project (its own documentation) |
+| Linux user manual — [English](linux/docs/planche-contact-manual.en.html) · [Français](linux/docs/planche-contact-manual.html) · [Deutsch](linux/docs/planche-contact-manual.de.html) · [Español](linux/docs/planche-contact-manual.es.html) | Full user manual (also opened by the app's "Help" tab) |
+| Windows user manual — [English](windows/docs/planche-contact-manual.en.html) · [Français](windows/docs/planche-contact-manual.html) · [Deutsch](windows/docs/planche-contact-manual.de.html) · [Español](windows/docs/planche-contact-manual.es.html) | The manual of the Windows version |
+| [linux/README.md](linux/README.md) · [🇫🇷](linux/README.fr.md) | Installing and building the Linux version |
+| [windows/README.md](windows/README.md) · [🇫🇷](windows/README.fr.md) | Installing and building the Windows version |
 | [CHANGELOG.md](CHANGELOG.md) · [🇫🇷](CHANGELOG.fr.md) | Release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [🇫🇷](CONTRIBUTING.fr.md) | Contribution guidelines |
-| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · [🇫🇷](PROJECT_CONTEXT.fr.md) | Developer notes: architecture, conventions, technical decisions |
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · [🇫🇷](PROJECT_CONTEXT.fr.md) | Developer notes: what both versions share; the details are in [linux/](linux/PROJECT_CONTEXT.md) and [windows/](windows/PROJECT_CONTEXT.md) |
+| [windows/ARCHITECTURE.md](windows/ARCHITECTURE.md) · [🇫🇷](windows/ARCHITECTURE.fr.md) | Architecture of the Windows version |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [🇫🇷](CODE_OF_CONDUCT.fr.md) | Community rules (Contributor Covenant 3.0) |
 | [SECURITY.md](SECURITY.md) · [🇫🇷](SECURITY.fr.md) | Security policy: how to report a vulnerability |
 | LICENSE | GNU GPL v3 |
@@ -475,7 +396,7 @@ the [CHANGELOG](CHANGELOG.md)).
 # Roadmap
 
 - ~~Internationalization (i18n)~~ — **done**: GUI, CLI, generated HTML gallery and user manual (English, French, German, Spanish).
-- ~~Custom contact sheet templates~~ — **done**: customizable EXIF captions (filename, date, camera, lens, focal length, aperture, shutter speed, ISO, dimensions, GPS), layout templates (grid, landscape, portrait, large thumbnails, free), light/dark/neutral/system themes with optional custom colors, and a live preview before generation — all shared across JPEG/PDF contact sheets and the HTML gallery, and savable as reusable JSON profiles. See the [user manual](docs/planche-contact-manual.en.html) or the "Advanced" section in the app for details.
+- ~~Custom contact sheet templates~~ — **done**: customizable EXIF captions (filename, date, camera, lens, focal length, aperture, shutter speed, ISO, dimensions, GPS), layout templates (grid, landscape, portrait, large thumbnails, free), light/dark/neutral/system themes with optional custom colors, and a live preview before generation — all shared across JPEG/PDF contact sheets and the HTML gallery, and savable as reusable JSON profiles. See the [user manual](linux/docs/planche-contact-manual.en.html) or the "Advanced" section in the app for details.
 - Additional export formats
 - Improved PDF customization
 

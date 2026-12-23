@@ -4,6 +4,8 @@
 
 🇫🇷 [Version française](CHANGELOG.fr.md)
 
+> History of the Windows version up to 5.3.1. What follows, common to Linux and Windows, is in the [CHANGELOG](../CHANGELOG.md) at the root of the repository.
+
 All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -12,8 +14,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Each release has a section whose heading is its date and its version, in
 this exact form: `## 2026-11-27 — v5.3.0`. The release notes published on
 GitHub are taken from it (see "Publishing a release" in `CONTRIBUTING.md`).
-
-## [Unreleased]
 
 ## 2026-11-29 — v5.3.1
 

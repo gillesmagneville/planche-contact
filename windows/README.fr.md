@@ -15,7 +15,7 @@ photos, Planche-Contact produit en une fois :
 - un **index CSV** des photos.
 
 C'est la version Windows de
-[Planche-Contact](https://github.com/gillesmagneville/planche-contact-linux) :
+[Planche-Contact](../README.fr.md) :
 mêmes réglages, mêmes résultats, mêmes textes en quatre langues (français,
 anglais, allemand, espagnol). Elle est construite comme
 [Convertir les images pour Windows](https://github.com/gillesmagneville/explorer-convert-images) :
@@ -25,7 +25,7 @@ menu de l'Explorateur de fichiers.
 ## Installation
 
 Téléchargez `planche-contact-X.Y.Z-setup.exe` depuis la page des
-[Releases](https://github.com/gillesmagneville/planche-contact-windows/releases)
+[Releases](https://github.com/gillesmagneville/planche-contact/releases)
 et lancez-le. Il faut Windows 10 (version 1809 ou ultérieure) ou Windows 11,
 en 64 bits ; rien d'autre n'est à installer au préalable.
 
@@ -73,7 +73,7 @@ le menu de l'Explorateur afficherait deux entrées. La nouvelle version reprend 
   exactement les photos sélectionnées.
 
 Le manuel complet est dans l'onglet **Aide** de la fenêtre, en quatre
-langues (`docs/` dans ce dépôt).
+langues (`windows/docs/` dans ce dépôt).
 
 ## Formats
 
@@ -119,6 +119,8 @@ textes. La façon dont les programmes se parlent est décrite dans
 
 ## Construire
 
+Toutes les commandes se lancent dans le dossier `windows/` du dépôt.
+
 Sous Linux (Ubuntu/Debian), les deux programmes Rust et l'installeur :
 
 ```bash
@@ -152,10 +154,10 @@ vérifié et désinstallé sur un Windows vierge.
 
 ## Sécurité
 
-Voir [SECURITY.fr.md](SECURITY.fr.md) pour signaler une vulnérabilité.
+Voir [SECURITY.fr.md](../SECURITY.fr.md) pour signaler une vulnérabilité.
 
 ## Licence
 
-GPL-3.0-only (voir `LICENSE`). LibRaw (`engine/vendor/`) est sous LGPL 2.1
+GPL-3.0-only (voir `../LICENSE`). LibRaw (`engine/vendor/`) est sous LGPL 2.1
 ou CDDL 1.0 ; les polices DejaVu (`engine/assets/fonts/`) sous leur propre
 licence libre.

@@ -44,7 +44,7 @@ Three separate programs, on purpose:
 ## The engine (`engine/`)
 
 A rewrite in Rust of the Python engine of
-[planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux)
+[`linux/`](../linux/)
 (`portfolio/`), module by module:
 
 | Rust module | Python counterpart | Role |
@@ -198,12 +198,12 @@ Installed layout:
 | The class, DLL or package name of the Windows 11 entry | `shell-menu/src/lib.rs` and `shell-menu/packaging/AppxManifest.template.xml` (a test compares them), `shell-verb/src/package.rs`, `tools/check-install.ps1` |
 | A choice list of the engine (`info`) | `Choices` in `app/PlancheContact.Core/Profile.cs` (a test compares them) |
 | An engine command or event | `app/PlancheContact.Core/Engine/` and `PROTOCOL_VERSION` if a shape changes |
-| `locales/*.py` | Nothing here: take the Linux files as they are |
-| The version | `tools/set-version.sh X.Y.Z` (VERSION, Cargo.toml, Cargo.lock) |
+| `locales/*.py` | `linux/portfolio/locales/*.py`, and the other way round (`tools/check-shared-texts.py` compares them) |
+| The version | `tools/set-version.sh X.Y.Z`, at the root of the repository (VERSION, Cargo.toml, Cargo.lock, READMEs, CHANGELOGs) |
 
 ## Continuous integration
 
-`.github/workflows/build.yml`, on each pull request:
+`.github/workflows/build.yml` (at the root of the repository, for Linux and Windows), on each pull request:
 
 1. **rust** (Linux): `cargo test`, cross-build of the engine and the handler,
    check that neither needs a MinGW DLL.

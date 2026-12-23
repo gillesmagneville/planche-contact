@@ -15,7 +15,7 @@ once:
 - a **CSV index** of the photos.
 
 This is the Windows version of
-[Planche-Contact](https://github.com/gillesmagneville/planche-contact-linux):
+[Planche-Contact](../README.md):
 same settings, same results, same texts in four languages (English, French,
 German, Spanish). It is built the same way as
 [Convert images for Windows](https://github.com/gillesmagneville/explorer-convert-images):
@@ -25,7 +25,7 @@ File Explorer menu.
 ## Installation
 
 Download `planche-contact-X.Y.Z-setup.exe` from the
-[Releases page](https://github.com/gillesmagneville/planche-contact-windows/releases)
+[Releases page](https://github.com/gillesmagneville/planche-contact/releases)
 and run it. Windows 10 (version 1809 or later) or Windows 11, 64-bit, is
 needed; nothing else has to be installed beforehand.
 
@@ -69,7 +69,7 @@ permission); otherwise the File Explorer menu would show two entries. The new ve
   opens with that folder, or with exactly the selected photos.
 
 The full manual is in the **Help** tab of the window, in the four languages
-(`docs/` in this repository).
+(`windows/docs/` in this repository).
 
 ## Formats
 
@@ -113,6 +113,8 @@ the programs talk to each other is described in
 
 ## Building
 
+Every command is run in the `windows/` folder of the repository.
+
 On Linux (Ubuntu/Debian), the two Rust programs and the installer:
 
 ```bash
@@ -145,10 +147,10 @@ checked and uninstalled on a clean Windows.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+See [SECURITY.md](../SECURITY.md) to report a vulnerability.
 
 ## License
 
-GPL-3.0-only (see `LICENSE`). LibRaw (`engine/vendor/`) is under the LGPL
+GPL-3.0-only (see `../LICENSE`). LibRaw (`engine/vendor/`) is under the LGPL
 2.1 or the CDDL 1.0; the DejaVu fonts (`engine/assets/fonts/`) under their
 own free license.

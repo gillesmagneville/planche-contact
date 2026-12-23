@@ -12,7 +12,7 @@ JPEG, un PDF à texte sélectionnable, une galerie HTML paginée et un index
 CSV.
 
 C'est la version Windows de
-[planche-contact-linux](https://github.com/gillesmagneville/planche-contact-linux).
+[Planche-Contact](../README.fr.md).
 Les deux projets partagent leur but, leurs réglages, leurs résultats et
 leurs textes ; chacun a la fenêtre et l'intégration propres à son système.
 Il est construit comme
@@ -39,7 +39,7 @@ GTK, démarrait lentement, d'aspect étranger sous
 Windows, il fallait des droits d'administrateur, et l'entrée du menu de
 l'Explorateur était une DLL C++ chargée dans l'Explorateur.
 
-Ce dépôt la remplace par des programmes écrits pour Windows, en gardant ce
+Ce dossier la remplace par des programmes écrits pour Windows, en gardant ce
 que l'utilisateur connaît : les mêmes réglages, les mêmes résultats, les
 mêmes textes, le même fichier de réglages.
 
@@ -117,8 +117,9 @@ elles divergent.
 * **Le fichier de réglages de la version précédente est conservé**
   (`%USERPROFILE%\.config\planche-contact\settings.json`, mêmes clés) : une
   mise à jour garde les derniers dossiers et la langue.
-* **Des dépôts séparés** pour Linux et Windows, au prix de reporter les
-  changements à la main ; les tableaux d'`ARCHITECTURE.fr.md` disent où.
+* **Un seul dépôt** pour Linux et Windows depuis décembre 2026 (deux dépôts
+  auparavant) : un changement se fait des deux côtés dans la même pull
+  request ; les tableaux d'`ARCHITECTURE.fr.md` disent où.
 
 ---
 
