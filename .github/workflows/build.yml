@@ -1,0 +1,371 @@
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Builds and tests Planche-Contact for Linux and for Windows, and prepares
+# one draft release with every package.
+#
+#   checks    (Linux)   VERSION is the same everywhere, both CHANGELOGs have
+#                       its section, Linux and Windows share the same texts
+#   linux     (Linux)   tests, .deb and AppImage (linux/)
+#   rust      (Linux)   tests the Windows engine and the context menu handler,
+#                       then cross-compiles both for Windows (windows/)
+#   app       (Windows) tests the window's core library with that engine and
+#                       the menu handler's COM code, builds the window, then
+#                       checks the whole chain: menu handler -> window -> engine
+#   installer (Linux)   builds the NSIS installer from that folder
+#   install   (Windows) installs with that installer, checks what it put in
+#                       place, starts the installed window, then uninstalls
+#                       and checks that nothing is left
+#   release   (Linux)   on a v* tag, on the merge of a "release: X.Y.Z" pull
+#                       request, or when started by hand on main: prepares the
+#                       DRAFT release vVERSION with the .deb, the AppImage and
+#                       the Windows installer (tools/draft-release.sh); the
+#                       maintainer reviews it, tries it, publishes it
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The artifacts only carry files from one job to the next (the release keeps
+# the packages): they are kept one day, since they count against the Actions
+# storage quota of the account.
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  WINDOWS_TARGET: x86_64-pc-windows-gnu
+
+jobs:
+  checks:
+    name: Version, notes, shared texts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every place agrees with VERSION; both CHANGELOGs have its section
+        run: |
+          tools/set-version.sh --check
+          tools/release-notes.sh "$(tr -d '[:space:]' < VERSION)" > /dev/null
+      - name: The texts are the same on Linux and Windows
+        run: python3 tools/check-shared-texts.py
+
+  # In Ubuntu 26.04, like the maintainer's machine: the .deb holds a Python
+  # virtual environment, which only works with the Python version (3.14) of
+  # the system it was built on.
+  linux:
+    name: Linux (.deb, AppImage)
+    needs: checks
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: linux
+    steps:
+      - name: Build tools
+        working-directory: /
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates curl file binutils patchelf strace xz-utils zstd \
+            python3 python3-venv python3-pip python3-gi gir1.2-gtk-4.0 \
+            libglib2.0-bin desktop-file-utils procps xvfb xauth ruby ruby-dev build-essential
+          gem install --no-document fpm
+      - uses: actions/checkout@v7
+      - name: Test
+        run: |
+          python3 -m venv --system-site-packages /tmp/tests
+          /tmp/tests/bin/pip install --quiet pytest numpy -r requirements.txt
+          xvfb-run -a /tmp/tests/bin/python -m pytest -q tests
+      - name: Debian package
+        run: ./build-deb.sh --no-version-change --yes
+      - name: Install the package, make a PDF with it, uninstall it
+        run: |
+          apt-get install -y ./planche-contact_*_amd64.deb
+          mkdir -p /tmp/photos
+          /tmp/tests/bin/python -c "from PIL import Image; Image.new('RGB', (640, 480), (90, 140, 200)).save('/tmp/photos/a.jpg')"
+          portfolio -i /tmp/photos -o /tmp/sheets --pdf --language en
+          test -s /tmp/sheets/portfolio.pdf
+          apt-get remove -y planche-contact
+      - name: AppImage (with test)
+        run: ./build-appimage.sh --test
+      - name: Checksum of the package
+        run: |
+          for deb in planche-contact_*_amd64.deb; do sha256sum "$deb" > "$deb.sha256"; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            linux/*.deb
+            linux/*.deb.sha256
+            linux/*.AppImage
+            linux/*.AppImage.sha256
+          retention-days: 1
+          if-no-files-found: error
+
+  rust:
+    name: Windows engine (Rust)
+    needs: checks
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the MinGW-w64 compilers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix
+
+      # The version pinned in windows/rust-toolchain.toml, with the Windows target.
+      - name: Install the Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --target "$WINDOWS_TARGET"
+          rustup show active-toolchain
+          cargo --version
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build for Windows
+        run: cargo build --release --locked --target "$WINDOWS_TARGET"
+
+      # They must run on a Windows that has no MinGW installed.
+      - name: Check that the programs need no MinGW DLL
+        run: |
+          for program in planche-contact-engine.exe planche-contact-verb.exe planche_contact_menu.dll; do
+            if x86_64-w64-mingw32-objdump -p "target/$WINDOWS_TARGET/release/$program" \
+                | grep -i 'DLL Name' | grep -i -E 'libstdc\+\+|libgcc|libwinpthread'; then
+              echo "::error::$program depends on a MinGW DLL (see above)"
+              exit 1
+            fi
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine-windows
+          path: |
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche-contact-engine.exe
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche-contact-verb.exe
+            windows/target/${{ env.WINDOWS_TARGET }}/release/planche_contact_menu.dll
+          retention-days: 1
+          if-no-files-found: error
+
+  app:
+    name: Windows window (C#, WinUI 3)
+    needs: rust
+    runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: engine-windows
+          path: windows/engine-windows
+
+      # The same tests as on Linux, with the engine built for Windows.
+      - name: Test the core library with the real engine
+        shell: pwsh
+        env:
+          PLANCHE_CONTACT_REQUIRE_ENGINE: "1"
+        run: |
+          $env:PLANCHE_CONTACT_ENGINE = (Resolve-Path engine-windows\planche-contact-engine.exe).Path
+          dotnet run -c Release --project app/PlancheContact.Core.Tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Its COM and shell code only exists in a Windows build.
+      - name: Test the menu handler on Windows
+        shell: pwsh
+        run: |
+          $channel = (Select-String -Path rust-toolchain.toml -Pattern '^channel = "(.*)"$').Matches[0].Groups[1].Value
+          rustup toolchain install $channel --profile minimal --target $env:WINDOWS_TARGET
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p planche-contact-verb -p planche-contact-menu
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build the window
+        shell: pwsh
+        run: |
+          dotnet publish app/PlancheContact -c Release -r win-x64 -p:Platform=x64 -o dist/planche-contact
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Add the engine, the menu handler and the manual
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist\planche-contact\engine | Out-Null
+          Copy-Item engine-windows\planche-contact-engine.exe dist\planche-contact\engine\
+          Copy-Item engine-windows\planche-contact-verb.exe dist\planche-contact\
+          Copy-Item engine-windows\planche_contact_menu.dll dist\planche-contact\
+          New-Item -ItemType Directory -Force dist\planche-contact\docs | Out-Null
+          Copy-Item docs\planche-contact-manual*.html dist\planche-contact\docs\
+
+      # The Windows 11 menu entry: its sparse package, signed (see
+      # shell-menu/packaging/ and ARCHITECTURE.md).
+      - name: Build the Windows 11 menu package
+        shell: powershell
+        run: |
+          & .\tools\build-menu-package.ps1 -Dist dist\planche-contact
+          if (-not $?) { exit 1 }
+
+      # On the real thing: the content of the folder, the window started
+      # directly, then the whole chain menu handler -> window, as File
+      # Explorer does (see shell-verb/examples/selftest.rs).
+      - name: Check the built programs together
+        shell: pwsh
+        run: |
+          & dist\planche-contact\engine\planche-contact-engine.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          target\debug\examples\selftest.exe --dist dist\planche-contact
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Only when a step above failed: the errors Windows itself recorded in
+      # the last half hour. For a program that stopped by itself, they name
+      # the faulty module and the error code.
+      - name: Show the errors recorded by Windows
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-30) } -ErrorAction SilentlyContinue |
+            Select-Object -First 12 |
+            Format-List TimeCreated, ProviderName, Id, Message
+          exit 0
+
+      # Everything the installer will install, as a plain folder.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: planche-contact-folder
+          path: windows/dist/planche-contact
+          retention-days: 1
+          if-no-files-found: error
+
+  installer:
+    name: Windows installer
+    needs: app
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis binutils-mingw-w64-x86-64
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: planche-contact-folder
+          path: windows/dist/planche-contact
+
+      - name: Build the installer
+        run: bash ./build-installer.sh --dist dist/planche-contact
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: |
+            windows/dist/planche-contact-*-setup.exe
+            windows/dist/planche-contact-*-setup.exe.sha256
+          retention-days: 1
+          if-no-files-found: error
+
+  install:
+    name: Windows install and uninstall
+    needs: installer
+    runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: windows/dist
+
+      # Browsers ask the antivirus of Windows about a downloaded file: what
+      # Microsoft Defender says of the installer, with up-to-date signatures.
+      - name: Scan the installer with Microsoft Defender
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist\planche-contact-*-setup.exe | Select-Object -First 1
+          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          & $mp -Scan -ScanType 3 -File $installer.FullName -DisableRemediation
+          $result = $LASTEXITCODE
+          Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List ThreatID, Resources, InitialDetectionTime
+          Get-MpThreat -ErrorAction SilentlyContinue | Format-List ThreatName, SeverityID, CategoryID
+          if ($result -ne 0) { Write-Host "::warning::Microsoft Defender reports the installer ($result)"; exit 1 }
+          Write-Host 'ok: Microsoft Defender finds nothing in the installer'
+
+      - name: Install, check, uninstall
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist\planche-contact-*-setup.exe | Select-Object -First 1
+          pwsh -NoProfile -File tools\check-install.ps1 -Installer $installer.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Show the errors recorded by Windows
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-30) } -ErrorAction SilentlyContinue |
+            Select-Object -First 12 |
+            Format-List TimeCreated, ProviderName, Id, Message
+          exit 0
+
+  release:
+    name: Draft release
+    needs: [linux, installer, install]
+    if: >-
+      startsWith(github.ref, 'refs/tags/v')
+      || (github.ref == 'refs/heads/main'
+          && (github.event_name == 'workflow_dispatch'
+              || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:'))))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to create the draft release
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-packages
+          path: dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: dist
+
+      # A draft: nothing is public until you review and publish it yourself.
+      - name: Prepare a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find dist -type f
+          tools/draft-release.sh "Planche-Contact" $(find dist -type f)

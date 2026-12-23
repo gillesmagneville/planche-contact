@@ -1,0 +1,25 @@
+Source: planche-contact
+Section: graphics
+Priority: optional
+Maintainer: Gilles MAGNEVILLE <gilles@magneville.fr>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/gillesmagneville/planche-contact
+Rules-Requires-Root: no
+
+Package: planche-contact
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         python3,
+         python3-gi,
+         gir1.2-gtk-4.0,
+         libgtk-4-1,
+         python3-pil,
+         python3-reportlab
+Recommends: python3-pil, python3-reportlab, python3-nautilus
+Description: Lightweight photographic contact sheet generator
+ Planche Contact is a simple and fast tool that generates high-quality
+ (300 dpi) contact sheets from folders of images.
+ .
+ It offers a modern GTK4 graphical interface as well as a command-line
+ interface.
